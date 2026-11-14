@@ -184,22 +184,24 @@ Every change saves immediately and the running shell picks it up live.
 
 ### 5. Autostart and keybinds
 
-Add this to `~/.config/hypr/hyprland.conf`:
+Add this to `~/.config/hypr/hyprland.lua` (or a module you `require`):
 
-```
-exec-once = qs -p ~/.config/quickshell
+```lua
+-- Start rosewood with Hyprland
+hl.on("hyprland.start", function()
+    hl.exec_cmd("qs -p ~/.config/quickshell")
+end)
+
+-- Open the views that have no on-screen button
+hl.bind("SUPER + R",         hl.dsp.exec_cmd("qs ipc call pill setState appLauncher"))
+hl.bind("SUPER + V",         hl.dsp.exec_cmd("qs ipc call pill setState clipboard"))
+hl.bind("SUPER + W",         hl.dsp.exec_cmd("qs ipc call pill setState wallpaper"))
+hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("qs ipc call pill setState powermenu"))
+hl.bind("SUPER + comma",     hl.dsp.exec_cmd("~/.config/quickshell/settings/launch.sh"))
+hl.bind("SUPER + L",         hl.dsp.exec_cmd("~/.config/quickshell/lockscreen/lock.sh"))
 ```
 
-Then add a few binds for the views that have no on-screen button. The example below uses <kbd>SUPER</kbd>; change it to whatever you use:
-
-```
-bind = SUPER, R,       exec, qs ipc call pill setState appLauncher
-bind = SUPER, V,       exec, qs ipc call pill setState clipboard
-bind = SUPER, W,       exec, qs ipc call pill setState wallpaper
-bind = SUPER SHIFT, P, exec, qs ipc call pill setState powermenu
-bind = SUPER, comma,   exec, ~/.config/quickshell/settings/launch.sh
-bind = SUPER, L,       exec, ~/.config/quickshell/lockscreen/lock.sh
-```
+The example uses <kbd>SUPER</kbd>; change it to your modifier. Since Hyprland 0.55, `hyprland.lua` is the current format, and a Lua config takes precedence over `hyprland.conf`. On 0.54 or older, use the legacy `exec-once` and `bind` syntax from the [0.54 wiki](https://wiki.hypr.land/0.54.0/).
 
 More state names and useful IPC calls are in [Usage](#usage).
 
@@ -378,21 +380,28 @@ qs ipc -p ~/.config/quickshell/settings/settings.qml call settings reset
 
 ### Example Hyprland binds
 
-```
-bind = SUPER, R,       exec, qs ipc call pill setState appLauncher
-bind = SUPER, V,       exec, qs ipc call pill setState clipboard
-bind = SUPER, W,       exec, qs ipc call pill setState wallpaper
-bind = SUPER SHIFT, P, exec, qs ipc call pill setState powermenu
-bind = SUPER, comma,   exec, ~/.config/quickshell/settings/launch.sh
-bind = SUPER, L,       exec, ~/.config/quickshell/lockscreen/lock.sh
+In `hyprland.lua` (Hyprland 0.55+):
+
+```lua
+hl.bind("SUPER + R",         hl.dsp.exec_cmd("qs ipc call pill setState appLauncher"))
+hl.bind("SUPER + V",         hl.dsp.exec_cmd("qs ipc call pill setState clipboard"))
+hl.bind("SUPER + W",         hl.dsp.exec_cmd("qs ipc call pill setState wallpaper"))
+hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("qs ipc call pill setState powermenu"))
+hl.bind("SUPER + comma",     hl.dsp.exec_cmd("~/.config/quickshell/settings/launch.sh"))
+hl.bind("SUPER + L",         hl.dsp.exec_cmd("~/.config/quickshell/lockscreen/lock.sh"))
 ```
 
-`settings/launch.sh` asks Hyprland to float and center the window at 1020×720. If you launch `settings/settings.qml` directly with `qs -p` instead, add fallback window rules:
+More dispatchers and bind flags are in the [Hyprland binds documentation](https://wiki.hypr.land/configuring/core/binds/).
 
-```
-windowrulev2 = float, class:^(org.quickshell)$
-windowrulev2 = size 1020 720, class:^(org.quickshell)$
-windowrulev2 = center, class:^(org.quickshell)$
+`settings/launch.sh` asks Hyprland to float and center the window at 1020×720. If you launch `settings/settings.qml` directly with `qs -p` instead, add a fallback window rule:
+
+```lua
+hl.window_rule({
+    match  = { title = "^Rosewood Settings$" },
+    float  = true,
+    size   = { 1020, 720 },
+    center = true,
+})
 ```
 
 ## Keybinds
@@ -526,7 +535,7 @@ rosewood/
 | Volume slider works, brightness does not | `brightnessctl` needs permission to write the backlight. Add your user to the `video` group or use a udev rule; log out and back in after changing groups. |
 | Lock screen is plain black | Install `grim`, or set `lock.monitor` to your real output from `hyprctl monitors`. If you use a saved wallpaper instead of a screenshot, turn off `lock.useScreenshot`. |
 | I am afraid to test the lock screen | Run `qs -p ~/.config/quickshell/lockscreen/lockscreen_preview.qml`; <kbd>Esc</kbd> closes the preview. |
-| Settings window is tiled | Launch it with `settings/launch.sh` (it floats and centers the window), or add the fallback window rules from [Usage](#usage). |
+| Settings window is tiled | Launch it with `settings/launch.sh` (it floats and centers the window), or add the fallback window rule from [Usage](#usage). |
 | No notification toasts | Another notification daemon (dunst, mako, …) may own the notification bus. Stop it; rosewood includes its own server. |
 | Weather stuck at `--°C` | `curl` cannot reach wttr.in, or the city string needs changing in Settings → Dashboard. |
 | Ping shows `--ms` | `ping` is missing or ICMP is blocked; install `iputils` and check your network. |
