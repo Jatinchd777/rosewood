@@ -2,7 +2,7 @@
 
 # rosewood
 
-_a warm, dark, pill-shaped desktop shell built on Quickshell & Hyprland._
+**A warm, pill-shaped desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).**
 
 <br>
 
@@ -12,9 +12,13 @@ _a warm, dark, pill-shaped desktop shell built on Quickshell & Hyprland._
 
 <br>
 
+<a href="#what-is-rosewood">What is it?</a>
+&middot;
 <a href="#features">Features</a>
 &middot;
-<a href="#installation">Installation</a>
+<a href="#quick-start">Quick start</a>
+&middot;
+<a href="#configuration">Configuration</a>
 &middot;
 <a href="#usage">Usage</a>
 &middot;
@@ -22,219 +26,368 @@ _a warm, dark, pill-shaped desktop shell built on Quickshell & Hyprland._
 &middot;
 <a href="#theming">Theming</a>
 &middot;
-<a href="#structure">Structure</a>
-&middot;
 <a href="#troubleshooting">Troubleshooting</a>
 
 </div>
 
 ---
 
-Everything in rosewood lives in a single floating **pill** at the top of the screen. It idles as a clock, morphs to show volume / brightness / workspaces when they change, turns into toasts for notifications, and expands — on hover — into a full **hover dashboard** with a clock, media player, quick settings and notification history. A matching **session lock** (PAM, wallpaper-woven), a **configurable app launcher** with calculator and shell modes, and a standalone **settings app** round it out, all tinted from your wallpaper through wallust.
+## What is rosewood?
+
+Rosewood is a personal desktop shell for **Hyprland**. Instead of a traditional bar, it gives you one floating **pill** at the top of the screen.
+
+The pill idles as a clock. Change the volume, brightness or workspace and it briefly morphs into the matching indicator. A notification turns it into a toast. Hover it and it grows into a **dashboard** with the clock, weather, system stats, media controls, quick settings and notification history.
+
+The repo also includes:
+
+- an **app launcher** with calculator and shell modes;
+- a **clipboard history** for text and images;
+- a **wallpaper picker** with shader transitions;
+- a **PAM lock screen**;
+- a separate **settings app** that applies changes live.
+
+Colours come from your wallpaper through **wallust**, so the bar, dashboard, launcher, settings window and lock screen all change clothes together.
+
+> **New here?** Follow [Quick start](#quick-start). Hyprland, Quickshell and a Nerd Font are enough to get a working pill — every other tool enables one feature, and missing optional tools do not stop the shell from starting.
 
 ## Features
 
 ### The pill
-- **One widget, many faces** — a state machine morphs a single pill between clock, volume, brightness, workspace, notifications, power, wallpaper, clipboard and launcher with animated width/height/radius transitions.
-- **Hover to expand** — parking the cursor on the pill opens the hover dashboard instead of switching states; modal views always take priority.
-- **Transient states** — volume/brightness/workspaces show themselves for 1s after a change (configurable), notification toasts for 3s by default, then fall back to the clock.
+
+- **One surface, many states** — clock, volume, brightness, workspace, notification toast, power menu, wallpaper picker, clipboard and app launcher. Width, height, radius and colour animate between them.
+- **Hover dashboard** — park the cursor on the pill to expand it. Modal views (launcher, clipboard, wallpaper, power menu) keep priority over hover.
+- **Transient indicators** — volume, brightness and workspace changes return to the clock after `bar.statusDuration` (500 ms in the shipped config). Notification toasts use `notifications.toastTimeout`; hovering a toast pauses its timer.
 
 ### Hover dashboard
-- **Clock tab** — big clock and date, weather from wttr.in, CPU and RAM load, ping to `1.1.1.1`, battery (UPower), Wi-Fi network, `user@host`, and clickable workspace dots. Double-click (or right-click) the clock for a full **month calendar** with today highlighted.
-- **Media tab** — MPRIS players with blurred artwork backdrop, marquee title, seekable progress bar, play/pause/next/prev, shuffle and loop toggles, volume by scrolling on the artwork, and multi-player switching.
-- **Settings tab** — a grid of one-tap toggles: **Bluetooth**, **Network** (both open expanded device menus), **Night Light** (hyprsunset), **Awake** (systemd-inhibit), **Aeroplane** (rfkill), **Power Profile** (powerprofilesctl), **Microphone** (pamixer), **Screenshot**, **Screen Record** (gpu-screen-recorder, with a pulsing red dot), plus drag-to-set **volume** and **brightness** sliders.
-- **Notifications tab** — scrollback history with expand/collapse cards, urgency colours, per-item and clear-all dismissal.
+
+- **Clock tab** — large clock and date, weather from wttr.in, CPU and RAM usage, ping to `1.1.1.1`, battery (UPower), Wi-Fi network, user/host names and clickable workspace dots. Double-click or right-click the clock for a month calendar with month navigation.
+- **Media tab** — MPRIS players with blurred artwork, a marquee title, seekable progress bar, play/pause/next/previous, shuffle and loop toggles, scroll-on-artwork volume and switching between multiple players.
+- **Controls tab** — quick toggles for **Bluetooth**, **Network**, **Night Light** (hyprsunset), **Awake** (systemd-inhibit), **Aeroplane** (rfkill), **Power Profile** (powerprofilesctl), **Microphone** (pamixer), **Screenshot** and **Screen Record** (gpu-screen-recorder), plus volume and brightness sliders.
+- **Notifications tab** — expandable history cards, urgency colours, per-item dismissal and **Clear All**.
 
 ### App launcher
-- Searches every `.desktop` entry on the system (parsed straight from `/usr/share/applications`).
-- `=2+2` turns it into a **calculator**, `:htop` turns it into a **bash prompt** — Enter runs it raw.
-- Grid navigation with arrows or `hjkl`, launches through `hyprctl dispatch` so apps inherit your Hyprland environment.
+
+- Searches the **visible XDG desktop entries** through Quickshell's `DesktopEntries` index. Hidden and `NoDisplay` entries are excluded, and entries without an `Exec` command are skipped.
+- Type `=2+2` for **calculator** mode. Type `:htop` for **shell** mode — Enter runs the command in `zsh`.
+- Arrow keys move through the grid, Enter launches the selected app, and the grid size, icon size and search result limit are configurable.
 
 ### Clipboard
-- Watches `wl-paste` for text *and* images, keeps the last 20 entries, re-copies with Enter, deletes per item, and can clear the system clipboard too.
 
-### Lockscreen
-- True Wayland session lock (`WlSessionLock`) with a **PAM** password prompt (include-free `pam_unix` config).
-- Freezes the screen with `grim`, then fades a blurred, dimmed copy of that capture over it. The background can instead use the saved wallpaper, and the blur radius and dim level are configurable.
-- Animated idle → auth flow: *"PRESS ANY KEY TO UNLOCK"*, dots while PAM checks, red *"Incorrect password"* on failure, and `lockscreen_preview.qml` for testing without locking yourself out.
+- Watches `wl-paste` for **text and images**, keeps the last 20 entries and puts the newest at the top.
+- Click an entry to copy it back to the system clipboard. Click the **✕** to remove one item, or **Clear History** to clear the list and the system clipboard.
+- Keyboard navigation: arrows or `j` / `k`; Enter copies the selection.
+
+### Wallpaper picker and transitions
+
+- A searchable grid of every file in your wallpaper directory (`~/Pictures/wallpapers` by default).
+- Applies wallpapers through [awww](https://codeberg.org/LGFae/awww), then asks wallust for a fresh palette in the background.
+- Two shell-drawn transitions rendered by a shader (`shaders/wallfx.frag`): **contagion**, where pixel colonies eat through the old image, and **outline**, where a line draws a character before the rest of the wallpaper spreads out. `auto` picks outline when a map is ready and falls back to contagion otherwise.
+- Classic awww transitions (`fade`, `wipe`, `grow`, `wave`) remain available as a fallback.
+
+### Lock screen
+
+- A real Wayland session lock (`WlSessionLock`) with a **PAM** password prompt.
+- Captures the selected monitor with `grim`, then fades a blurred, dimmed copy over it. It can use the saved wallpaper instead, and blur/dim levels are configurable.
+- Animated idle → password flow: *“PRESS ANY KEY TO UNLOCK”*, progress dots while PAM checks, and a red *“Incorrect password”* on failure.
+- A separate preview window lets you test it without locking yourself out.
 
 ### Settings app
-- A separate Quickshell config (`settings/settings.qml`) with its own window, sidebar and wallust-tinted controls.
-- Uses the same translucent palette surface as the pill: the settings background opacity follows `bar.backgroundOpacity` live.
-- Edits `~/.config/quickshell/settings.json`; the running shell watches the file and applies changes **live** — no restart.
-- Covers clock format, seconds, date style and weather (location, units, visibility, refresh interval), bar geometry/opacity/popup duration/workspace count, launcher columns/result limit/icon size, wallpaper directory/duration/transition/fill mode, notification timeout, DND, expired-notification and history limits, and the lock-screen monitor, background source, blur and dim.
-- `settings/launch.sh` floats, sizes, centers and focuses the window on Hyprland, and reopens the existing window instead of starting a second instance.
+
+- A separate Quickshell config with its own window, sidebar and the same wallpaper-tinted palette.
+- Six pages: **Dashboard**, **Bar**, **Launcher**, **Wallpaper**, **Notifications** and **Lock Screen**.
+- Writes `~/.config/quickshell/settings.json`, which the running shell watches and applies **live** — no restart needed.
+- Includes **Reset defaults**, an **Open wallpaper folder** button, a monitor picker for the lock screen, and a small saved/saving indicator.
+- `settings/launch.sh` floats, sizes, centers and focuses the window on Hyprland, and reopens the existing window instead of starting a duplicate.
 
 ### Theming
-- **Wallust** (Material You palette) regenerates the shell live: change wallpaper → palette rewrite → shell recolours itself in place via the hot-reload engine, no restart.
-- **Two shell-drawn wallpaper transitions** — the change is rendered by a shader (`shaders/wallfx.frag`), not by awww: pixel colonies eating through the old image, or a quiet line that draws a character before the rest of the world spreads out of it. `auto` uses the outline when a prepared map exists, otherwise colonies. awww remains the wallpaper daemon and the automatic fallback.
-- The wallpaper picker (grid + fuzzy search over the configured wallpaper directory, `~/Pictures/wallpapers` by default) applies wallpapers through [awww](https://codeberg.org/LGFae/awww) with a configurable transition type, duration and fill mode, reruns wallust, and pings kitty + cava to retheme.
-- Every widget reads semantic Material tokens (`primary`, `surface_container`, `error`, …), so all screens — bar, dashboard, launcher, lock — change clothes together.
 
-## Showcase
+- Wallust generates a Material You palette; the shell reads it and recolours every widget through the hot-reload engine.
+- The current wallpaper path is remembered in `~/.cache/wallpaper_state.txt`, so the lock screen and theme engine can use the same image after a restart.
+- Every view reads semantic tokens such as `primary`, `surface_container` and `error`, so the bar, dashboard, launcher, settings app and lock screen stay in sync.
 
-| Hover dashboard | App launcher |
-| :---: | :---: |
-| ![dashboard](assets/dashboard.png) | ![launcher](assets/launcher.png) |
+## Quick start
 
-| Media + settings | Lock screen |
-| :---: | :---: |
-| ![media](assets/media.gif) | ![lockscreen](assets/lockscreen.png) |
+> [!IMPORTANT]
+> - This is a **Hyprland / Wayland** setup. It will not run on X11 or on a non-Hyprland compositor.
+> - The repo must live at `~/.config/quickshell` — the scripts, settings store and lock screen all use that path.
+> - If you already have a Quickshell config there, back it up first.
 
-## Requirements
+### 1. Install the packages
 
-| Dependency | Used for |
-| --- | --- |
-| [quickshell](https://quickshell.org) (`qs`) | The shell itself |
-| [Hyprland](https://hyprland.org) (`hyprctl`) | Workspaces, app launching, `hyprsunset` night light |
-| [awww](https://codeberg.org/LGFae/awww) | Wallpaper daemon and fallback transitions |
-| [wallust](https://codeberg.org/explosion-mental/wallust) | Material You palette generation |
-| `python-numpy`, `python-pillow` | Contagion maps for the shader transition |
-| `qt6-shadertools` | Only to rebuild `shaders/*.qsb`; the compiled shader ships in the repo |
-| `brightnessctl` | Brightness slider |
-| `pamixer` | Microphone mute toggle |
-| `wl-clipboard` (`wl-paste` / `wl-copy`) | Clipboard history |
-| `gpu-screen-recorder` | Screen recording toggle |
-| `grim` | Lock screen background capture |
-| `jq` | Reads lock-screen options from `settings.json` |
-| `rfkill` | Aeroplane mode toggle |
-| `power-profiles-daemon` (`powerprofilesctl`) | Power profile toggle |
-| `systemd-inhibit` | Keep-awake toggle |
-| `curl`, `ping`, `procps` (`top`, `free`), `coreutils` | Weather, latency, CPU/RAM, hostname |
-| **JetBrainsMono Nerd Font** | Every glyph and icon in the UI |
-| PipeWire + an MPRIS player | Audio and the media tab |
-
-Optional, if you have them lying around in your Hyprland config:
-
-- `~/.config/hypr/scripts/ScreenShot.sh` — used by the Screenshot toggle (`--area` / `--now`)
-- `~/.config/hypr/scripts/Sounds.sh --volume` — volume feedback sound
-
-The **outline** transition is optional and needs the character cut-out
-environment (rembg with onnxruntime, about 1 GB):
+On Arch Linux, this covers the shell and the common optional features:
 
 ```sh
-scripts/wallfx instalar     # needs uv (sudo pacman -S uv)
+sudo pacman -S --needed \
+  hyprland quickshell pipewire wireplumber \
+  awww brightnessctl pamixer wl-clipboard grim jq \
+  gpu-screen-recorder hyprsunset power-profiles-daemon upower \
+  bluez bluez-utils networkmanager ttf-jetbrains-mono-nerd \
+  python-numpy python-pillow curl iputils zsh xdg-utils
 ```
 
-Without it, `auto` and `outline` fall back to contagion, and everything else
-works normally. The cut-out is made on demand for a newly selected wallpaper
-(a few seconds on CPU), then cached under `~/.cache/wallfx`.
+Package names differ on other distributions. Install the equivalents; you can also skip the tools for features you do not want.
 
-The segmentation model is chosen from the RAM available at cut-out time:
-`birefnet-general-lite` is the sharpest but peaks near 3 GB, while `silueta`
-and `u2netp` are used on smaller machines. Set `WALLFX_MODEL` to force one
-(for example, `WALLFX_MODEL=birefnet-general-lite`).
-
-## Installation
-
-> rosewood expects to live at `~/.config/quickshell` — several scripts reference that path directly.
+Optional extras:
 
 ```sh
+# Automatic wallpaper colours
+# Install wallust from the AUR, cargo, or your distro. See Theming below.
+
+# Rebuild the wallpaper shader after editing it
+sudo pacman -S --needed qt6-shadertools
+
+# Outline wallpaper transitions (downloads ~1 GB of models on first use)
+sudo pacman -S --needed uv
+```
+
+### 2. Clone rosewood
+
+```sh
+mkdir -p ~/.config
+
+# Only if a quickshell config already exists:
+if [ -e ~/.config/quickshell ]; then
+  mv ~/.config/quickshell ~/.config/quickshell.backup
+fi
+
 git clone https://github.com/Jatinchd777/rosewood.git ~/.config/quickshell
 ```
 
-Install the dependencies above, then point the hardcoded paths in the repo at your own home directory:
+### 3. Create a wallpaper folder and start the shell
 
 ```sh
-cd ~/.config/quickshell
-grep -rl "lilarchie" --include='*.qml' --include='*.js' --include='*.sh' . \
-  | xargs sed -i "s|/home/lilarchie|$HOME|g"
+mkdir -p ~/Pictures/wallpapers
+qs -p ~/.config/quickshell
 ```
 
-A few things you'll likely want to adjust first:
+The pill should appear at the top of your screen. Running `qs` in a terminal is also the easiest way to see errors from a first start.
 
-| What | Where |
-| --- | --- |
-| Clock, date and weather options | `settings.json` (or the Settings app) |
-| Wallpaper directory, transition and fill mode | `settings.json` (or the Settings app) |
-| Lock-screen monitor (`eDP-1` by default), blur and dim | `settings.json` (or the Settings app) |
-| Screen recordings directory (`~/Videos`) | `.../SettingsSlide/ScreenRecord/ScreenRecordToggle.qml` |
-| `prime-run` prefix in the theming script (NVIDIA only) | `scripts/WallustAwww.sh` |
-| Palette output: wallust must write `core/Logic/WallustColors.js` | your `~/.config/wallust/wallust.toml` |
-| Rebuilding the shader after editing it | `scripts/build-shaders.sh` (needs `qt6-shadertools`) |
+### 4. Open the settings app
 
-Start it:
-
-```sh
-qs -p ~/.config/quickshell        # or ./scripts/reload.sh to restart
-```
-
-Autostart it with Hyprland:
-
-```
-exec-once = qs -p ~/.config/quickshell
-```
-
-Lock your session with:
-
-```sh
-~/.config/quickshell/lockscreen/lock.sh
-```
-
-Open the settings app with:
+In another terminal:
 
 ```sh
 ~/.config/quickshell/settings/launch.sh
 ```
 
-The settings app is a separate Quickshell config (`settings/settings.qml`). It writes `~/.config/quickshell/settings.json`, which the shell watches and applies live. The file is created with defaults the first time the app opens.
+Set these before you go too far:
 
-### Configuration file
-
-`settings.json` is the single source of truth for user preferences:
-
-| Section | Keys |
+| What | Where to change it |
 | --- | --- |
-| `dashboard` | `clockFormat` (`12h` / `24h`), `showSeconds`, `showDate`, `dateFormat` (`long` / `short` / `iso`), `weatherLocation`, `weatherUnit` (`metric` / `imperial`), `showWeather`, `weatherRefreshMinutes` (`5`–`120`), `defaultDashboardTab` (`0` clock, `1` media, `2` controls, `3` notifications) |
-| `bar` | `marginTop`, `exclusiveZone` (pixels), `backgroundOpacity` (`0.2`–`1`), `statusDuration` (milliseconds, `500`–`5000`), `workspaceCount` (`1`–`10`) |
-| `launcher` | `columns` (`1`–`4`), `maxResults` (`5`–`100`, applied while searching), `iconSize` (`20`–`48` pixels) |
-| `wallpaper` | `directory` (supports `~`), `transitionDuration` (seconds), `effect` (`auto` / `contagion` / `outline` / `classic`), `transitionType` (`random` / `fade` / `wipe` / `grow` / `wave`, classic/fallback only), `resizeMode` (`crop` / `fit` / `stretch` / `no`) |
-| `notifications` | `toastTimeout` (milliseconds), `keepExpired`, `doNotDisturb`, `historyLimit` (`10`–`200`) |
-| `lock` | `monitor` (output name used by `grim`), `useScreenshot` (capture the desktop; off uses the saved wallpaper), `blur` (`0`–`64`), `dim` (`0`–`0.85`) |
+| Weather city | **Dashboard** page → Location |
+| Wallpaper folder | **Wallpaper** page → Wallpaper directory |
+| Lock-screen monitor | **Lock Screen** page → Monitor (`hyprctl monitors` shows your output names) |
+| Bar position and opacity | **Bar** page |
+| Which dashboard tab opens first | **Dashboard** page → Default tab |
 
-Values outside their supported range are clamped, and missing keys fall back to defaults, so the file can be edited by hand safely.
+Every change saves immediately and the running shell picks it up live.
+
+### 5. Autostart and keybinds
+
+Add this to `~/.config/hypr/hyprland.conf`:
+
+```
+exec-once = qs -p ~/.config/quickshell
+```
+
+Then add a few binds for the views that have no on-screen button. The example below uses <kbd>SUPER</kbd>; change it to whatever you use:
+
+```
+bind = SUPER, R,       exec, qs ipc call pill setState appLauncher
+bind = SUPER, V,       exec, qs ipc call pill setState clipboard
+bind = SUPER, W,       exec, qs ipc call pill setState wallpaper
+bind = SUPER SHIFT, P, exec, qs ipc call pill setState powermenu
+bind = SUPER, comma,   exec, ~/.config/quickshell/settings/launch.sh
+bind = SUPER, L,       exec, ~/.config/quickshell/lockscreen/lock.sh
+```
+
+More state names and useful IPC calls are in [Usage](#usage).
+
+### 6. Optional first-run checks
+
+- **Lock screen:** run `~/.config/quickshell/lockscreen/lock.sh`. To test without locking the session, use `qs -p ~/.config/quickshell/lockscreen/lockscreen_preview.qml`; <kbd>Esc</kbd> closes the preview.
+- **Automatic colours:** set up wallust as described in [Theming](#theming). Without it, rosewood still starts with the palette bundled in the repo.
+- **Outline transitions:** run `~/.config/quickshell/scripts/wallfx instalar` (needs `uv`), or leave the effect on `auto` to use contagion.
+- **Restart the shell:** `~/.config/quickshell/scripts/reload.sh`.
+
+## Dependencies
+
+The shell itself needs very little. Everything below the core list is optional and only affects the feature named next to it.
+
+### Core
+
+| Dependency | Used for |
+| --- | --- |
+| [Quickshell](https://quickshell.org) (`qs`) | The shell runtime |
+| [Hyprland](https://hyprland.org) (`hyprctl`) | Workspaces, settings-window placement, night light |
+| PipeWire + WirePlumber | Volume, media playback |
+| [JetBrainsMono Nerd Font](https://www.nerdfonts.com) | Every icon and glyph in the UI |
+
+### Feature extras
+
+| Dependency | Used for |
+| --- | --- |
+| [awww](https://codeberg.org/LGFae/awww) | Wallpaper daemon and classic fallback transitions |
+| [wallust](https://codeberg.org/explosion-mental/wallust) | Material You palette generated from the wallpaper |
+| Python 3 + NumPy + Pillow | Contagion maps for the shader transition |
+| `jq` | Reads lock-screen options from `settings.json` |
+| `curl` + `iputils` (`ping`) | Weather and latency widgets |
+| `upower` | Battery widget |
+| NetworkManager | Wi-Fi controls |
+| BlueZ | Bluetooth controls |
+| `brightnessctl` | Brightness slider |
+| `pamixer` | Microphone mute toggle |
+| `wl-clipboard` (`wl-paste` / `wl-copy`) | Clipboard history |
+| `grim` | Lock-screen background capture |
+| `gpu-screen-recorder` | Screen recording toggle |
+| `hyprsunset` | Night Light toggle |
+| `power-profiles-daemon` (`powerprofilesctl`) | Power Profile toggle |
+| `systemd-inhibit` | Awake toggle |
+| `rfkill` (part of `util-linux`) | Aeroplane mode toggle |
+| `zsh` | `:` shell mode in the launcher |
+| `xdg-utils` | “Open wallpaper folder” button |
+| [uv](https://docs.astral.sh/uv/) | Optional outline cut-out environment |
+
+Optional personal scripts, if you already have them in your Hyprland config:
+
+- `~/.config/hypr/scripts/ScreenShot.sh` — used by the Screenshot toggle (`--area` on left-click, `--now` on right-click).
+- `~/.config/hypr/scripts/Sounds.sh --volume` — volume feedback sound.
+
+### Optional: outline transitions
+
+The **outline** effect cuts a character out of the new wallpaper with rembg/BiRefNet. It needs its own environment (about 1 GB) and `uv`:
+
+```sh
+~/.config/quickshell/scripts/wallfx instalar
+```
+
+Without it, `auto` and `outline` fall back to **contagion**, and everything else works normally. A cut-out is made on demand for a newly selected wallpaper (usually a few seconds, then cached in `~/.cache/wallfx`). The model is chosen from available RAM: `birefnet-general-lite` is sharpest but peaks near 3 GB, while `silueta` and `u2netp` are used on smaller machines. Set `WALLFX_MODEL` to force one:
+
+```sh
+WALLFX_MODEL=birefnet-general-lite ~/.config/quickshell/scripts/wallfx perfil ~/Pictures/wallpapers/foo.png
+```
+
+To prepare outline maps for a whole folder ahead of time:
+
+```sh
+~/.config/quickshell/scripts/wallfx warm ~/Pictures/wallpapers
+```
+
+## Configuration
+
+### Settings app
+
+The settings app is usually the easiest way to change things:
+
+```sh
+~/.config/quickshell/settings/launch.sh
+```
+
+It writes `~/.config/quickshell/settings.json` and the shell applies changes immediately. Pages are numbered `0`–`5` for IPC:
+
+| Page | Index |
+| --- | --- |
+| Dashboard | `0` |
+| Bar | `1` |
+| Launcher | `2` |
+| Wallpaper | `3` |
+| Notifications | `4` |
+| Lock Screen | `5` |
+
+You can also drive it from a keybind:
+
+```sh
+qs ipc -p ~/.config/quickshell/settings/settings.qml call settings toggle
+qs ipc -p ~/.config/quickshell/settings/settings.qml call settings page 3
+```
+
+### `settings.json`
+
+`settings.json` is the single source of truth. The values below are the ones shipped with the repo; missing keys fall back to built-in defaults, and out-of-range numbers are clamped.
+
+| Section | Keys (shipped default) |
+| --- | --- |
+| `dashboard` | `clockFormat` (`12h`), `showSeconds` (`true`), `showDate` (`true`), `dateFormat` (`long`), `weatherLocation` (`Chandigarh`), `weatherUnit` (`metric`), `showWeather` (`true`), `weatherRefreshMinutes` (`30`, range 5–120), `defaultDashboardTab` (`0`, range 0–3) |
+| `bar` | `marginTop` (`5` px, range 0–40), `exclusiveZone` (`26` px, range 0–80), `backgroundOpacity` (`0.7`, range 0.2–1), `statusDuration` (`500` ms, range 500–5000), `workspaceCount` (`10`, range 1–10) |
+| `launcher` | `columns` (`2`, range 1–4), `maxResults` (`70`, range 5–100), `iconSize` (`28` px, range 20–48) |
+| `wallpaper` | `directory` (`~/Pictures/wallpapers`), `transitionDuration` (`1.5` s, range 0–2), `transitionType` (`random`), `effect` (`outline`), `resizeMode` (`crop`) |
+| `notifications` | `toastTimeout` (`3000` ms, range 1000–30000), `keepExpired` (`true`), `doNotDisturb` (`false`), `historyLimit` (`50`, range 10–200) |
+| `lock` | `monitor` (`eDP-1`), `useScreenshot` (`true`), `blur` (`32`, range 0–64), `dim` (`0.45`, range 0–0.85) |
+
+Notes:
+
+- `defaultDashboardTab`: `0` clock, `1` media, `2` controls, `3` notifications.
+- `wallpaper.effect`: `auto`, `contagion`, `outline` or `classic`.
+- `wallpaper.transitionType`: `random`, `fade`, `wipe`, `grow` or `wave` — used by classic awww transitions and as the fallback.
+- `wallpaper.resizeMode`: `crop`, `fit`, `stretch` or `no`. The shader transition only supports `crop`; other modes use the classic path.
+- `lock.monitor` is the output name from `hyprctl monitors`.
+- If you delete the file, the shell uses its built-in defaults, and the settings app creates a fresh file the next time you open it.
 
 ## Usage
 
-| Action | How |
+The launcher, clipboard, wallpaper picker and power menu have no permanent button on the bar — open them with an IPC call or a Hyprland bind.
+
+| I want to… | Do this |
 | --- | --- |
 | Open the dashboard | Hover the pill |
-| Open settings | `settings/launch.sh` (or the bind below) |
-| Switch dashboard tabs | Click the icons at the top (clock · media · settings · notifications) |
-| Calendar | Double-click or right-click the clock |
-| Expanded Wi-Fi / Bluetooth menus | Right-click or double-click those toggles |
-| Seek / volume | Click the progress bar · scroll on the album art |
-| Switch workspaces | Click a workspace dot |
-| Copy a clipboard entry | Click it (or select + Enter) |
-| Delete a clipboard entry | Click the ✕ on the card |
+| Close a modal view / return to the clock | <kbd>Esc</kbd> |
+| Open the app launcher | `qs ipc call pill setState appLauncher` |
+| Open the clipboard | `qs ipc call pill setState clipboard` |
+| Open the wallpaper picker | `qs ipc call pill setState wallpaper` |
+| Open the power menu | `qs ipc call pill setState powermenu` |
+| Open notification history | `qs ipc call pill setState notifications` |
+| Open settings | `~/.config/quickshell/settings/launch.sh` |
+| Lock the session | `~/.config/quickshell/lockscreen/lock.sh` |
+| Switch dashboard tabs | Click the icons at the top: clock · media · controls · notifications |
+| Show the calendar | Double-click or right-click the clock in the clock tab |
+| Change calendar month | Click the arrows next to the month name |
+| Open Wi-Fi / Bluetooth menus | Right-click the matching toggle (Bluetooth also opens on double-click) |
+| Take a screenshot | Click **Screenshot** (left-click = area, right-click = full screen) |
+| Seek in a track | Click the media progress bar |
+| Change player volume | Scroll on the album artwork |
+| Switch players | Click the small arrows beside the artwork |
+| Copy a clipboard entry | Click it, or select it and press <kbd>Enter</kbd> |
+| Delete one clipboard entry | Click the **✕** on the card |
+| Dismiss a notification toast | Click it |
+| Expand a notification in history | Click the card |
 
-The main shell exposes two IPC channels, handy for keybinds:
+### IPC reference
 
 ```sh
-qs ipc call pill setState appLauncher   # any state: clock volume brightness workspace
-                                        # notifications powermenu wallpaper clipboard appLauncher
-qs ipc call theme reload                # re-read the palette after regenerating it
-qs ipc call wallfx stats                # frame rate of the last wallpaper transition
-qs ipc call wallfx stop                 # cancel one in progress
+# Main shell: any state name from the table above
+qs ipc call pill setState appLauncher
+qs ipc call pill setState clock
 
-# Settings app (separate config)
+# Re-read the palette after regenerating it outside the picker
+qs ipc call theme reload
+
+# Wallpaper transition status
+qs ipc call wallfx state
+qs ipc call wallfx stats
+qs ipc call wallfx stop
+
+# Settings app (separate Quickshell config)
 qs ipc -p ~/.config/quickshell/settings/settings.qml call settings open
-qs ipc -p ~/.config/quickshell/settings/settings.qml call settings page 4   # sidebar page 0–5
 qs ipc -p ~/.config/quickshell/settings/settings.qml call settings hide
+qs ipc -p ~/.config/quickshell/settings/settings.qml call settings toggle
+qs ipc -p ~/.config/quickshell/settings/settings.qml call settings page 3
+qs ipc -p ~/.config/quickshell/settings/settings.qml call settings reset
 ```
 
-Example Hyprland binds:
+`settings reset` restores every option to its default, so use it deliberately.
+
+### Example Hyprland binds
 
 ```
-bind = SUPER, R,      exec, qs ipc call pill setState appLauncher
-bind = SUPER, V,      exec, qs ipc call pill setState clipboard
-bind = SUPER, W,      exec, qs ipc call pill setState wallpaper
+bind = SUPER, R,       exec, qs ipc call pill setState appLauncher
+bind = SUPER, V,       exec, qs ipc call pill setState clipboard
+bind = SUPER, W,       exec, qs ipc call pill setState wallpaper
 bind = SUPER SHIFT, P, exec, qs ipc call pill setState powermenu
-bind = SUPER, comma,  exec, ~/.config/quickshell/settings/launch.sh
-bind = SUPER, L,      exec, ~/.config/quickshell/lockscreen/lock.sh
+bind = SUPER, comma,   exec, ~/.config/quickshell/settings/launch.sh
+bind = SUPER, L,       exec, ~/.config/quickshell/lockscreen/lock.sh
 ```
 
-`settings/launch.sh` makes the window float at 1020×720, centers it and focuses it through Hyprland IPC, so no window rule is required. If you launch `settings/settings.qml` directly with `qs -p`, add a fallback rule:
+`settings/launch.sh` asks Hyprland to float and center the window at 1020×720. If you launch `settings/settings.qml` directly with `qs -p` instead, add fallback window rules:
 
 ```
 windowrulev2 = float, class:^(org.quickshell)$
@@ -244,96 +397,116 @@ windowrulev2 = center, class:^(org.quickshell)$
 
 ## Keybinds
 
-All dashboard views are keyboard-first:
+These keys work inside rosewood once the matching view is open. They are not Hyprland binds.
 
 | Context | Keys | Action |
 | --- | --- | --- |
-| Launcher | `/` | Focus search |
-| Launcher | `=` … | Calculator mode (`=12*4`) |
-| Launcher | `:` … | Bash mode — Enter runs the command |
-| Launcher | `hjkl` / arrows | Move through the grid |
-| Launcher | `Enter` | Launch selected app |
-| Launcher | `Esc` | Clear search, then back to clock |
-| Wallpaper | `/` | Search wallpapers |
-| Wallpaper | `hjkl` / arrows | Move through the grid |
-| Wallpaper | `Enter` | Apply wallpaper (awww + wallust) |
-| Clipboard | `j` / `k`, `↑` / `↓` | Navigate history |
-| Clipboard | `Enter` | Copy selection to the system clipboard |
-| Power menu | `h` / `l`, `←` / `→` | Choose power · reboot · suspend · lock |
-| Power menu | `Enter` / `Space` | Execute |
-| Everywhere | `Esc` | Back to the clock |
+| Launcher | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> or `hjkl` | Move through the grid |
+| Launcher | <kbd>Enter</kbd> | Launch the selected app |
+| Launcher | `=2+2` | Calculator mode |
+| Launcher | `:command` | Shell mode — <kbd>Enter</kbd> runs it in `zsh` |
+| Launcher | <kbd>/</kbd> | Focus the search box if it lost focus |
+| Launcher | <kbd>Esc</kbd> | Clear the search, then close the launcher |
+| Wallpaper | <kbd>←</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>→</kbd> or `hjkl` | Move through the grid |
+| Wallpaper | <kbd>Enter</kbd> | Apply the selected wallpaper (when the search box is not focused) |
+| Wallpaper | <kbd>/</kbd> | Focus the wallpaper search box |
+| Wallpaper | <kbd>Esc</kbd> | Close the picker |
+| Clipboard | <kbd>↑</kbd> <kbd>↓</kbd> or `j` / `k` | Navigate history |
+| Clipboard | <kbd>Enter</kbd> | Copy the selection |
+| Clipboard | <kbd>Esc</kbd> | Close the clipboard |
+| Power menu | <kbd>←</kbd> <kbd>→</kbd> or `h` / `l` | Choose power · reboot · suspend · lock |
+| Power menu | <kbd>Enter</kbd> or <kbd>Space</kbd> | Run the selected action |
+| Power menu | <kbd>Esc</kbd> | Close the power menu |
+| Settings app | <kbd>Ctrl</kbd>+<kbd>Q</kbd> | Close the settings window |
+| Lock screen | Any key | Reveal the password prompt |
+| Lock screen | <kbd>Enter</kbd> | Submit the password |
+
+> The launcher's `hjkl` shortcuts only apply when the search box is not focused, because otherwise those letters are text. Arrow keys always navigate.
 
 ## Theming
 
-The colour pipeline is wallpaper → **wallust** → JavaScript palette → **live** shell:
+### Colour pipeline
 
 ```
-wallpaper ──▶ scripts/ApplyWallpaper.sh ──▶ awww (set wallpaper)
-                     │
-                     ▼
-             scripts/WallustAwww.sh ──▶ wallust run  ──▶ core/Logic/WallustColors.js
-                     │
-                     ▼
-             qs ipc call theme reload ──▶ WallustHotReload ──▶ every widget
+wallpaper
+   │
+   ├──▶ scripts/ApplyWallpaper.sh ──▶ awww (set the wallpaper)
+   │
+   └──▶ scripts/WallustAwww.sh ──▶ wallust run
+                                      │
+                                      ▼
+                    core/palettes/WallustColors.js
+                                      │
+                                      ▼
+                    WallustHotReload ──▶ ThemeEngine ──▶ every widget
 ```
 
-- `core/Logic/WallustColors.js` is generated — edit your wallust config, not this file.
-- `core/Logic/ThemeColors.js` is a matugen-generated palette kept around as an alternative source; the shell reads the wallust one.
-- The current wallpaper path is remembered between sessions in `~/.cache/wallpaper_state.txt`, so the lock screen and theme engine can draw the same image after a reboot.
-- `scripts/ApplyWallpaper.sh` takes `path [duration] [transitionType] [resizeMode] [effect]`, so it can also be called by hand: `scripts/ApplyWallpaper.sh ~/Pictures/wallpapers/foo.png 1.5 fade crop auto`.
+- `core/palettes/WallustColors.js` is **generated** — edit your wallust config, not this file.
+- `core/Logic/ThemeColors.js` is an older matugen-generated palette kept as an alternative; the shell reads the wallust file above.
+- `scripts/WallustAwww.sh` prefers a wallust binary in `~/.local/bin/wallust`, then falls back to `wallust` on `PATH`. The author uses the [Matiz](https://github.com/Jatinchd777/Matiz) fork, which supports the `[semantics]` palette. If you use another wallust build, make sure its template emits the `var name = "#rrggbb"` keys found in `core/palettes/WallustColors.js`.
+- After a wallpaper change, the script also pings `kitty` and `cava` with `SIGUSR1` so they can retheme. If you do not use either, those `pkill` calls simply do nothing.
+- Change the wallpaper outside the picker? Re-run `wallust run <image>` and then `qs ipc call theme reload`, or just apply it from the picker.
+
+You can apply a wallpaper by hand with the same script the picker uses:
+
+```sh
+~/.config/quickshell/scripts/ApplyWallpaper.sh ~/Pictures/wallpapers/foo.png 1.5 fade crop auto
+```
+
+The arguments are `path [duration] [transitionType] [resizeMode] [effect]`. The wallpaper changes immediately; the palette is generated in the background and fades in when wallust finishes.
 
 ### Wallpaper transitions
 
-The `effect` setting chooses how the change is drawn:
-
-| Value | What happens |
+| `effect` | What happens |
 | --- | --- |
-| `auto` | Outline if the new wallpaper has a prepared character map, otherwise contagion. |
-| `contagion` | Pixel colonies eat through the old wallpaper in crisp 4 px cells. |
-| `outline` | A quiet line draws the character, it fills in, then the world spreads out. Falls back to contagion if the cut-out is unavailable. |
-| `classic` | No shader; the configured awww transition is used. |
+| `auto` | Outline when the new wallpaper has a prepared character map, otherwise contagion |
+| `contagion` | Pixel colonies eat through the old wallpaper in crisp 4 px cells |
+| `outline` | A line draws the character, fills it in, then the rest of the world spreads outward |
+| `classic` | No shader; use the configured awww transition |
 
-The shader only implements cover/crop. If `resizeMode` is anything other than
-`crop`, the classic path is used to avoid a jump at the hand-off.
+The shader only implements cover/crop. If `resizeMode` is not `crop`, rosewood uses the classic awww path to avoid a jump at the hand-off.
 
-`scripts/wallfx` makes the "arrival maps" the shader reads. Contagion maps do
-not depend on the image: a pool of 12 is kept in `~/.cache/wallfx/spread`, and
-each map is renewed after use. Outline maps are made once per wallpaper with
-rembg (model chosen by available RAM) and cached by path, size and date in
-`~/.cache/wallfx/perfil`.
-The picker tops up the contagion pool in the background; outline maps are made
-on demand when a new wallpaper is selected.
+`scripts/wallfx` makes the arrival maps the shader reads:
 
-`WallpaperFx.qml` lives on the Bottom layer between awww and the windows. It
-fades in over awww, switches awww underneath with no transition, plays the
-shader and fades out. If the images or maps do not load within 2.5 s, or awww
-does not answer, it falls back to a plain awww fade. The first transition after
-the shell starts builds the shader program and can hitch for a moment; later
-ones run at the compositor's frame rate (`qs ipc call wallfx stats`).
+- **Contagion** maps do not depend on the image. A pool of 12 is kept in `~/.cache/wallfx/spread` and each map is renewed after use.
+- **Outline** maps are made once per wallpaper with rembg and cached by path, size and date in `~/.cache/wallfx/perfil`.
+- The picker tops up the contagion pool in the background. Outline maps are made on demand when a new wallpaper is selected and fall back to contagion if they take too long.
 
-## Structure
+`WallpaperFx.qml` sits on the Bottom layer between awww and your windows. It fades in over awww, switches awww underneath without a transition, plays the shader and fades out. If the images or maps do not load within 2.5 s, or awww does not answer, it falls back to a plain awww fade. The first transition after the shell starts builds the shader program and can hitch for a moment; later ones run at the compositor's frame rate (`qs ipc call wallfx stats`).
+
+If you edit `shaders/wallfx.frag`, rebuild the compiled shader:
+
+```sh
+~/.config/quickshell/scripts/build-shaders.sh
+```
+
+## Project structure
 
 ```
 rosewood/
 ├── shell.qml                    # entry point — pill state, audio, main panel
-├── settings.json                # shared live config (created on first run)
+├── settings.json                # shared live config
 ├── shaders/
 │   ├── wallfx.frag              # source of the wallpaper transitions
 │   └── wallfx.v1.frag.qsb       # compiled shader loaded at runtime
 ├── core/
-│   ├── Logic/                   # theme engine, palette hot-reload, settings store
-│   ├── Managers/                # audio · brightness · workspace · power · IPC
+│   ├── Logic/                   # theme engine, hot-reload, settings store
+│   ├── palettes/                # generated WallustColors.js
+│   ├── Managers/                # audio · brightness · workspace · power · IPC · notifications
 │   └── Shortcuts/               # per-view keyboard handling
-├── settings/                    # settings app (own entry point, pages, controls, launch.sh)
-│   ├── settings.qml             # settings app entry point (run separately)
-│   └── core -> ../core          # shared logic, kept inside the app's config root
+├── settings/                    # separate settings app
+│   ├── settings.qml             # settings app entry point
+│   ├── pages/                   # Dashboard · Bar · Launcher · Wallpaper · Notifications · Lock
+│   ├── components/              # toggles, sliders, text fields, buttons
+│   ├── launch.sh                # float and focus on Hyprland
+│   └── core -> ../core          # shared logic inside the app's config root
 ├── ui/
 │   ├── panels/                  # MainPanel (the pill) · HoverDashboard
 │   ├── global/                  # clock · bars · power menu · notifications
 │   │                            # wallpaper picker · WallpaperFx · clipboard · app launcher
 │   └── HoverDashboard/          # dashboard tabs and widgets
 ├── lockscreen/                  # PAM session lock + preview window
-│   └── core/Logic -> ../../core/Logic  # shared settings store
+│   └── core/Logic -> ../../core/Logic
 └── scripts/                     # wallpaper, theming, recording, wallfx, shader build helpers
 ```
 
@@ -341,30 +514,47 @@ rosewood/
 
 | Symptom | Fix |
 | --- | --- |
-| Nothing appears | Check the `qs` logs — usually a missing dependency or another `qs` instance already running (`scripts/reload.sh` kills the old one). |
-| Colours are stale after a wallpaper change | `qs ipc call theme reload`; if that fails, wallust didn't write `core/Logic/WallustColors.js`. |
-| Icons render as boxes | Install **JetBrainsMono Nerd Font**. |
-| Volume slider works, brightness doesn't | `brightnessctl` needs `video` group membership (or a udev rule). |
-| Lock screen is plain black | `grim` missing, or the monitor in `settings.json` (`lock.monitor`) isn't yours — check `hyprctl monitors`. |
-| Settings window is tiled | Launch it with `settings/launch.sh` (it floats and centers the window), or add the fallback rules shown under [Usage](#usage). |
-| No notification toasts | Another daemon (dunst, mako, …) owns the notification bus — stop it. |
-| Weather stuck at `--°C` | `curl` can't reach wttr.in, or the location string needs changing. |
-| Record toggle does nothing | `gpu-screen-recorder` isn't installed. |
-| Wallpaper changes but no shader effect | Check `qs ipc call wallfx state`; rebuild with `scripts/build-shaders.sh` if the `.qsb` is stale, and check the shell log for shader errors. |
+| `qs: command not found` | Install Quickshell (`quickshell` on Arch). |
+| Nothing appears | Run `qs -p ~/.config/quickshell` in a terminal and read the output. A missing optional tool or another running `qs` instance is the usual cause; `scripts/reload.sh` kills old instances and restarts. |
+| Icons render as boxes | Install **JetBrainsMono Nerd Font** and restart the shell. |
+| App launcher is empty | Make sure your `.desktop` files are visible to XDG (usually under `/usr/share/applications` or `~/.local/share/applications`). Hidden/`NoDisplay` entries are intentionally skipped. |
+| Launcher shell mode fails | `:` mode runs commands with `zsh`; install it or change the command in `ui/global/appLauncher/AppLauncher.qml`. |
+| Wallpaper picker is empty | Set `wallpaper.directory` to an existing folder (default `~/Pictures/wallpapers`). The folder must contain images. |
+| Colours do not change after a wallpaper switch | Run `qs ipc call theme reload`. If that fails, wallust did not write `core/palettes/WallustColors.js`; check your wallust config, binary and template. |
+| Wallpaper changes but there is no shader effect | Check `qs ipc call wallfx state`; if it is idle, the transition may have fallen back to awww. Rebuild with `scripts/build-shaders.sh` if the `.qsb` is stale and check the shell log for shader errors. |
 | Outline never appears | The optional cut-out environment is missing. Run `scripts/wallfx instalar`, or leave `effect` on `auto` to use contagion. |
+| Volume slider works, brightness does not | `brightnessctl` needs permission to write the backlight. Add your user to the `video` group or use a udev rule; log out and back in after changing groups. |
+| Lock screen is plain black | Install `grim`, or set `lock.monitor` to your real output from `hyprctl monitors`. If you use a saved wallpaper instead of a screenshot, turn off `lock.useScreenshot`. |
+| I am afraid to test the lock screen | Run `qs -p ~/.config/quickshell/lockscreen/lockscreen_preview.qml`; <kbd>Esc</kbd> closes the preview. |
+| Settings window is tiled | Launch it with `settings/launch.sh` (it floats and centers the window), or add the fallback window rules from [Usage](#usage). |
+| No notification toasts | Another notification daemon (dunst, mako, …) may own the notification bus. Stop it; rosewood includes its own server. |
+| Weather stuck at `--°C` | `curl` cannot reach wttr.in, or the city string needs changing in Settings → Dashboard. |
+| Ping shows `--ms` | `ping` is missing or ICMP is blocked; install `iputils` and check your network. |
+| Record toggle does nothing | Install `gpu-screen-recorder`; recordings are written to `~/Videos`. |
+| Screenshot toggle does nothing | `~/.config/hypr/scripts/ScreenShot.sh` is missing. Install your own script or adjust the path in `.../Screenshot/ScreenshotToggle.qml`. |
+| No volume feedback sound | `~/.config/hypr/scripts/Sounds.sh --volume` is optional; install your own script or ignore it. |
+| Settings app does not reopen | Check that `jq` and `hyprctl` are installed; the launcher uses them to detect and place the window. |
 
 ## Roadmap
 
-- [x] Move hardcoded paths, weather location and directories into a single config file
-- [ ] Multi-monitor bar (the lock screen already spawns one surface per screen)
-- [ ] Replace the fixed 1–10 workspace dots with a dynamic count
-- [ ] Ship example wallust config in-repo for one-command setup
+- [x] Move hardcoded paths, weather location and directories into `settings.json`
+- [x] Live settings app with save, reset and wallpaper-folder shortcuts
+- [x] Shader wallpaper transitions with contagion and outline effects
+- [ ] Multi-monitor pill (the lock screen already creates a surface per screen)
+- [ ] Dynamic workspace dots instead of the fixed 1–10 count
+- [ ] Ship an example wallust config in the repo for one-command setup
 - [ ] Packaging: Nix flake / AUR PKGBUILD
+
+## Contributing
+
+Bug reports and pull requests are welcome. If you change QML, test with `qs -p ~/.config/quickshell` and mention your Hyprland and Quickshell versions in the PR. Screenshots or recordings are helpful for visual changes.
 
 ## Credits
 
 - [Quickshell](https://quickshell.org) — the framework that makes all of this possible
-- [Nerd Fonts](https://www.nerdfonts.com) for the icon glyphs, [wttr.in](https://wttr.in) for weather
+- [Hyprland](https://hyprland.org) — the compositor this shell is built around
+- [awww](https://codeberg.org/LGFae/awww) and [wallust](https://codeberg.org/explosion-mental/wallust) — wallpaper daemon and palette generation
+- [Nerd Fonts](https://www.nerdfonts.com) for the icon glyphs and [wttr.in](https://wttr.in) for weather
 - [pocket-dots](https://github.com/diegoMalagrida/pocket-dots) by Diego Malagrida — GPL-3.0. `shaders/wallfx.frag`, `ui/global/WallpaperFx.qml` and `scripts/wallfx` are ported from it and remain GPL-3.0.
 - Inspired by every rice that came before — go make something warm.
 
@@ -372,10 +562,7 @@ rosewood/
 
 The original rosewood code and configuration are MIT © [Jatin](https://github.com/Jatinchd777).
 
-The files ported from pocket-dots keep their **GPL-3.0** licence (see the
-headers in those files and the Credits above). Because they are combined with
-the rest of rosewood, any distributed build that includes them must comply
-with GPL-3.0. Personal use is unaffected.
+The files ported from pocket-dots keep their **GPL-3.0** licence (see the headers in those files and the Credits above). Because they are combined with the rest of rosewood, any distributed build that includes them must comply with GPL-3.0. Personal use is unaffected.
 
 <div align="center">
 
