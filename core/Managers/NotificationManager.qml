@@ -144,7 +144,7 @@ Item {
                 "notifAppName": notification.appName || "",
                 "notifUrgency": notification.urgency,
                 "notifObject": notification,
-                "isExpanded": true
+                "isExpanded": true,
             })
 
             // Keep memory bounded even when notifications are never dismissed.

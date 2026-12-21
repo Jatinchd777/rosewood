@@ -39,16 +39,16 @@ FloatingWindow {
         { icon: "󰂚", label: "Notifications" },
         { icon: "󰌾", label: "Lock Screen" }
     ]
-
-    readonly property string statusText: store.parseError !== ""
-        ? "Invalid JSON"
-        : (store.pendingSave ? "Saving…" : "Saved")
-
-    readonly property color statusColor: store.parseError !== ""
-        ? colors.error
-        : (store.pendingSave ? colors.on_surface_variant : colors.primary)
-
-    // Wayland clients cannot float, place, or raise themselves. Hyprland owns
+    //
+    // readonly property string statusText: store.parseError !== ""
+    //     ? "Invalid JSON"
+    //     : (store.pendingSave ? "Saving…" : "Saved")
+    //
+    // readonly property color statusColor: store.parseError !== ""
+    //     ? colors.error
+    //     : (store.pendingSave ? colors.on_surface_variant : colors.primary)
+    //
+    // // Wayland clients cannot float, place, or raise themselves. Hyprland owns
     // that, so reapply the floating geometry whenever the window is shown.
     readonly property string placeScript: (Quickshell.env("HOME") || "") + "/.config/quickshell/settings/place.sh"
 
@@ -221,35 +221,35 @@ FloatingWindow {
                         Layout.fillHeight: true
                     }
 
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 30
-                        radius: 8
-                        color: Qt.alpha(colors.surface, 0.4)
-                        border.width: 1
-                        border.color: Qt.alpha(colors.surface_variant, 0.3)
-
-                        Row {
-                            anchors.centerIn: parent
-                            spacing: 7
-
-                            Rectangle {
-                                width: 6
-                                height: 6
-                                radius: 3
-                                anchors.verticalCenter: parent.verticalCenter
-                                color: window.statusColor
-                            }
-
-                            Text {
-                                text: window.statusText
-                                color: window.statusColor
-                                font.family: "JetBrains Mono"
-                                font.pixelSize: 10
-                                font.weight: Font.DemiBold
-                            }
-                        }
-                    }
+                    // Rectangle {
+                    //     Layout.fillWidth: true
+                    //     Layout.preferredHeight: 30
+                    //     radius: 8
+                    //     color: Qt.alpha(colors.surface, 0.4)
+                    //     border.width: 1
+                    //     border.color: Qt.alpha(colors.surface_variant, 0.3)
+                    //
+                    //     Row {
+                    //         anchors.centerIn: parent
+                    //         spacing: 7
+                    //
+                    //         Rectangle {
+                    //             width: 6
+                    //             height: 6
+                    //             radius: 3
+                    //             anchors.verticalCenter: parent.verticalCenter
+                    //             color: window.statusColor
+                    //         }
+                    //
+                    //         Text {
+                    //             text: window.statusText
+                    //             color: window.statusColor
+                    //             font.family: "JetBrains Mono"
+                    //             font.pixelSize: 10
+                    //             font.weight: Font.DemiBold
+                    //         }
+                    //     }
+                    // }
 
                     Text {
                         Layout.fillWidth: true
