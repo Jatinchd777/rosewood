@@ -22,7 +22,7 @@ Row {
     }
     Text {
         text: root.icons
-        font.family: "JetBrains Mono Nerd Font Propo"
+        font.family: "JetBrains Mono Nerd Font"
         font.pixelSize: 14
         color: accent
     }
@@ -35,7 +35,7 @@ Row {
             return active.name
         }
 
-        font.family: "JetBrains Mono"
+        font.family: theme.fontFamily
         font.pixelSize: 13
         font.bold: true
         color: theme.on_surface_variant

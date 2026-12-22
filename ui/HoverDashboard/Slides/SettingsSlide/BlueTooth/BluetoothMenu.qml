@@ -8,22 +8,22 @@ Item {
     id: root
     anchors.fill: parent
 
-    signal requestClose()
+    signal requestClose
 
     property color accent: theme.primary
-    property color cardColor: Qt.alpha(theme.surface, 0.4)
-    property color borderColor: Qt.alpha(theme.surface_variant, 0.4)
+    property color cardColor: Qt.alpha(theme.surface_container, 0.5)
+    property color borderColor: Qt.alpha(theme.surface_variant, 0.45)
     property color textMuted: theme.on_surface_variant
 
     property bool isPowered: Bluetooth.defaultAdapter?.enabled ?? false
 
     function handleDeviceClick(device) {
-        if (!device) return
-
+        if (!device)
+            return;
         if (device.connected) {
-            device.disconnect()
+            device.disconnect();
         } else {
-            device.connect()
+            device.connect();
         }
     }
 
@@ -33,7 +33,7 @@ Item {
         property var deviceList: Bluetooth.devices.values
 
         function icon(connected) {
-            return "󰂯"
+            return "󰂯";
         }
     }
 
@@ -45,16 +45,56 @@ Item {
         RowLayout {
             Layout.fillWidth: true
 
-            Item { Layout.fillWidth: true }
+            Item {
+                Layout.fillWidth: true
+            }
 
-            Text {
-                text: "󰁍 Back"
-                font.family: "JetBrains Mono Nerd Font"
-                font.pixelSize: 12
-                color: theme.on_surface
+            Rectangle {
+                Layout.preferredWidth: backContent.implicitWidth + 20
+                Layout.preferredHeight: 28
+                radius: height / 2
+                color: backMouse.containsMouse ? Qt.alpha(theme.surface_variant, 0.4) : "transparent"
+                border.width: 1
+                border.color: backMouse.containsMouse ? Qt.alpha(theme.surface_variant, 0.6) : "transparent"
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 140
+                    }
+                }
+
+                Behavior on border.color {
+                    ColorAnimation {
+                        duration: 140
+                    }
+                }
+
+                Row {
+                    id: backContent
+                    anchors.centerIn: parent
+                    spacing: 6
+
+                    Text {
+                        text: "󰁍"
+                        font.family: "JetBrains Mono Nerd Font"
+                        font.pixelSize: 12
+                        color: backMouse.containsMouse ? theme.primary : theme.on_surface_variant
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    Text {
+                        text: "Back"
+                        font.family: theme.fontFamily
+                        font.pixelSize: 12
+                        color: theme.on_surface
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
 
                 MouseArea {
+                    id: backMouse
                     anchors.fill: parent
+                    hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.requestClose()
                 }
@@ -79,14 +119,14 @@ Item {
                 }
                 Text {
                     text: "Bluetooth Disabled"
-                    font.family: "JetBrains Mono"
+                    font.family: theme.fontFamily
                     font.pixelSize: 12
                     color: theme.on_surface_variant
                     Layout.alignment: Qt.AlignCenter
                 }
                 Text {
                     text: "Enable Bluetooth or scan again."
-                    font.family: "JetBrains Mono"
+                    font.family: theme.fontFamily
                     font.pixelSize: 11
                     color: theme.on_surface_variant
                     Layout.alignment: Qt.AlignCenter
@@ -101,23 +141,43 @@ Item {
                     id: refreshButton
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
-                    width: 120
-                    height: 20
-                    radius: 17
-                    color: "transparent"
+                    width: 112
+                    height: 28
+                    radius: height / 2
+                    color: refreshMouse.containsMouse ? Qt.alpha(theme.surface_variant, 0.4) : Qt.alpha(theme.surface_container, 0.5)
+                    border.width: 1
+                    border.color: refreshMouse.containsMouse ? Qt.alpha(accent, 0.45) : Qt.alpha(theme.surface_variant, 0.45)
+                    scale: refreshMouse.pressed ? 0.97 : 1.0
 
-                    Behavior on color { ColorAnimation { duration: 150 } }
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 140
+                        }
+                    }
+
+                    Behavior on border.color {
+                        ColorAnimation {
+                            duration: 140
+                        }
+                    }
+
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: 90
+                            easing.type: Easing.OutCubic
+                        }
+                    }
 
                     MouseArea {
+                        id: refreshMouse
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
 
                         onClicked: {
-                            console.log("Initiating Discovery Mode Scan...")
-                            if (typeof Bluetooth.startScan === "function") {
-                                Bluetooth.startScan()
-                            }
+                            console.log("Initiating Discovery Mode Scan...");
+                            if (typeof Bluetooth.startScan === "function")
+                                Bluetooth.startScan();
                         }
                     }
 
@@ -132,7 +192,7 @@ Item {
                         }
                         Text {
                             text: "Refresh"
-                            font.family: "JetBrains Mono"
+                            font.family: theme.fontFamily
                             font.pixelSize: 11
                             color: theme.on_surface
                             font.bold: true
@@ -154,7 +214,7 @@ Item {
                     }
                     Text {
                         text: "No Bluetooth Devices"
-                        font.family: "JetBrains Mono"
+                        font.family: theme.fontFamily
                         font.pixelSize: 12
                         color: theme.on_surface_variant
                         Layout.alignment: Qt.AlignCenter
@@ -173,18 +233,33 @@ Item {
                     delegate: Rectangle {
                         id: card
                         width: list.width
-                        radius: 6
+                        radius: 10
                         property bool expanded: false
                         height: expanded ? cardColumn.implicitHeight + 18 : 54
 
-                        color: root.cardColor
+                        color: cardMouse.containsMouse && !card.expanded ? Qt.alpha(theme.surface_variant, 0.35) : root.cardColor
                         border.width: 1
-                        border.color: expanded ? accent : (modelData.connected ? accent : root.borderColor)
+                        border.color: expanded || modelData.connected ? accent : (cardMouse.containsMouse ? Qt.alpha(accent, 0.35) : root.borderColor)
 
-                        Behavior on height { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
-                        Behavior on border.color { ColorAnimation { duration: 180 } }
+                        Behavior on height {
+                            NumberAnimation {
+                                duration: 250
+                                easing.type: Easing.OutQuint
+                            }
+                        }
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 140
+                            }
+                        }
+                        Behavior on border.color {
+                            ColorAnimation {
+                                duration: 180
+                            }
+                        }
 
                         MouseArea {
+                            id: cardMouse
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
@@ -228,7 +303,7 @@ Item {
                                     Text {
                                         Layout.fillWidth: true
                                         text: modelData.name || "Pairable Device"
-                                        font.family: "JetBrains Mono"
+                                        font.family: theme.fontFamily
                                         font.pixelSize: 13
                                         font.bold: true
                                         color: theme.on_surface
@@ -245,7 +320,7 @@ Item {
 
                                 Text {
                                     text: modelData.connected ? "Connected" : "Disconnected"
-                                    font.family: "JetBrains Mono"
+                                    font.family: theme.fontFamily
                                     font.pixelSize: 11
                                     color: theme.on_surface_variant
                                 }
@@ -270,37 +345,56 @@ Item {
                                         Text {
                                             text: "Address: " + (modelData.address || "Unknown Mac")
                                             color: theme.on_surface_variant
-                                            font.family: "JetBrains Mono"
+                                            font.family: theme.fontFamily
                                             font.pixelSize: 11
                                         }
 
                                         Text {
                                             text: "Paired Status: " + (modelData.paired ? "Yes" : "No")
                                             color: theme.on_surface_variant
-                                            font.family: "JetBrains Mono"
+                                            font.family: theme.fontFamily
                                             font.pixelSize: 11
                                         }
 
                                         Rectangle {
                                             Layout.topMargin: 4
                                             width: 120
-                                            height: 30
-                                            radius: 5
-                                            color: modelData.connected ? theme.error_container : accent
+                                            height: 32
+                                            radius: 8
+                                            color: modelData.connected ? (actionMouse.containsMouse ? Qt.alpha(theme.error, 0.28) : Qt.alpha(theme.error, 0.16)) : (actionMouse.containsMouse ? Qt.lighter(accent, 1.12) : accent)
+                                            border.width: 1
+                                            border.color: modelData.connected ? Qt.alpha(theme.error, 0.35) : "transparent"
+                                            scale: actionMouse.pressed ? 0.97 : 1.0
+
+                                            Behavior on color {
+                                                ColorAnimation {
+                                                    duration: 140
+                                                }
+                                            }
+
+                                            Behavior on scale {
+                                                NumberAnimation {
+                                                    duration: 90
+                                                    easing.type: Easing.OutCubic
+                                                }
+                                            }
 
                                             MouseArea {
+                                                id: actionMouse
                                                 anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
                                                 onClicked: {
-                                                    root.handleDeviceClick(modelData)
-                                                    mouse.accepted = true
+                                                    root.handleDeviceClick(modelData);
+                                                    mouse.accepted = true;
                                                 }
                                             }
 
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: modelData.connected ? "Disconnect" : "Connect"
-                                                color: modelData.connected ? theme.on_error_container : theme.on_primary
-                                                font.family: "JetBrains Mono"
+                                                color: modelData.connected ? theme.error : theme.on_primary
+                                                font.family: theme.fontFamily
                                                 font.pixelSize: 11
                                                 font.bold: true
                                             }

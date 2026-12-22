@@ -22,8 +22,9 @@ Item {
     }
 
     function isHoverOverrideActive() {
-        let isModal = stateRegistry[state]?.modal ?? false;
-        return root.panelHovered && !isModal;
+        const isModal = stateRegistry[state]?.modal ?? false;
+        const hoverEnabled = root.settings ? root.settings.barHoverEnabled : true;
+        return root.panelHovered && hoverEnabled && !isModal;
     }
 
     function isPersistentState() {

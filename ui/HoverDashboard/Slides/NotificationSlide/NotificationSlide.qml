@@ -14,34 +14,115 @@ Item {
 
     function clearAll() {
         if (root.manager)
-            root.manager.clearAll()
+            root.manager.clearAll();
     }
 
     function dismissAt(index) {
         if (root.manager)
-            root.manager.dismissAt(index)
+            root.manager.dismissAt(index);
     }
 
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 16
-        spacing: 14
+        spacing: 12
 
         RowLayout {
             Layout.fillWidth: true
+            spacing: 10
 
-            Item { Layout.fillWidth: true }
-            Text {
-                text: "󰎟 Clear All"
-                font.family: "JetBrains Mono Nerd Font"
-                font.pixelSize: 12
-                color: root.manager && root.manager.count > 0 ? theme.on_surface : theme.on_surface_variant
+            // Text {
+            //     text: "Notifications"
+            //     color: theme.on_background
+            //     font.family: theme.fontFamily
+            //     font.pixelSize: 13
+            //     font.weight: Font.DemiBold
+            // }
+            //
+            // Rectangle {
+            //     implicitWidth: notifCountLabel.implicitWidth + 14
+            //     implicitHeight: 20
+            //     radius: 6
+            //     color: Qt.alpha(theme.surface_variant, 0.35)
+            //
+            //     Text {
+            //         id: notifCountLabel
+            //         anchors.centerIn: parent
+            //         text: root.manager ? root.manager.count : 0
+            //         color: theme.on_surface_variant
+            //         font.family: theme.fontFamily
+            //         font.pixelSize: 10
+            //         font.weight: Font.DemiBold
+            //     }
+            // }
+
+            Item {
+                Layout.fillWidth: true
+            }
+
+            Rectangle {
+                id: clearButton
+
+                readonly property bool canClear: root.manager && root.manager.count > 0
+
+                implicitWidth: clearRow.implicitWidth + 20
+                implicitHeight: 28
+                radius: 8
+                opacity: canClear ? 1.0 : 0.45
+                color: canClear && clearMouse.containsMouse ? Qt.alpha(theme.error, 0.14) : Qt.alpha(theme.surface, 0.4)
+                border.width: 1
+                border.color: canClear && clearMouse.containsMouse ? Qt.alpha(theme.error, 0.35) : Qt.alpha(theme.surface_variant, 0.35)
+                scale: clearMouse.pressed ? 0.96 : 1.0
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 120
+                    }
+                }
+
+                Behavior on border.color {
+                    ColorAnimation {
+                        duration: 120
+                    }
+                }
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: 90
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                RowLayout {
+                    id: clearRow
+                    anchors.centerIn: parent
+                    spacing: 5
+
+                    Text {
+                        text: "󰎟"
+                        color: clearButton.canClear ? theme.on_surface : theme.on_surface_variant
+                        font.family: "JetBrains Mono Nerd Font"
+                        font.pixelSize: 12
+                    }
+
+                    Text {
+                        text: "Clear all"
+                        color: clearButton.canClear ? theme.on_surface : theme.on_surface_variant
+                        font.family: theme.fontFamily
+                        font.pixelSize: 10
+                        font.weight: Font.DemiBold
+                    }
+                }
+
                 MouseArea {
-                    cursorShape: Qt.PointingHandCursor
-                    id: mouseAreaClear
+                    id: clearMouse
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: root.clearAll()
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (clearButton.canClear)
+                            root.clearAll();
+                    }
                 }
             }
         }
@@ -55,18 +136,39 @@ Item {
                 visible: !root.manager || root.manager.count === 0
                 spacing: 8
 
+                Rectangle {
+                    Layout.alignment: Qt.AlignCenter
+                    width: 56
+                    height: 56
+                    radius: 16
+                    color: Qt.alpha(theme.surface, 0.4)
+                    border.width: 1
+                    border.color: Qt.alpha(theme.surface_variant, 0.3)
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "󰂛"
+                        font.family: "JetBrains Mono Nerd Font"
+                        font.weight: Font.DemiBold
+                        font.pixelSize: 26
+                        color: Qt.alpha(theme.on_surface_variant, 0.5)
+                    }
+                }
+
                 Text {
-                    text: "󰂛"
-                    font.family: "JetBrains Mono Nerd Font"
-                    font.pixelSize: 32
-                    color: theme.surface_variant
+                    text: "No notifications"
+                    font.family: theme.fontFamily
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    color: theme.on_surface
                     Layout.alignment: Qt.AlignCenter
                 }
+
                 Text {
-                    text: "System is quiet."
-                    font.family: "JetBrains Mono"
-                    font.pixelSize: 12
-                    color: theme.surface_variant
+                    text: "New notifications will appear here."
+                    font.family: theme.fontFamily
+                    font.pixelSize: 11
+                    color: theme.on_surface_variant
                     Layout.alignment: Qt.AlignCenter
                 }
             }
@@ -83,29 +185,41 @@ Item {
                     id: notifCard
                     width: notificationListView.width
                     height: model.isExpanded ? cardLayout.implicitHeight + 20 : 70
-                    color: Qt.alpha(theme.surface, 0.4)
-                    radius: 6
-                    border.color: Qt.alpha(theme.surface_variant, 0.4)
+                    color: cardHover.hovered ? Qt.alpha(theme.surface_variant, 0.4) : Qt.alpha(theme.surface, 0.4)
+                    radius: 10
+                    border.color: cardHover.hovered ? Qt.alpha(accent, 0.4) : Qt.alpha(theme.surface_variant, 0.35)
                     border.width: 1
                     clip: true
 
                     Behavior on height {
-                        NumberAnimation { duration: 350
+                        NumberAnimation {
+                            duration: 350
                             easing.type: Easing.OutQuint
                         }
                     }
 
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 150
+                        }
+                    }
+
+                    Behavior on border.color {
+                        ColorAnimation {
+                            duration: 150
+                        }
+                    }
+
+                    HoverHandler {
+                        id: cardHover
+                    }
+
                     MouseArea {
-                        id: expandArea
                         anchors.fill: parent
-                        onClicked: (mouse) => {
-                            // Map local coordinate to check against the close button area
-                            var closeBtnPos = itemMouseArea.mapFromItem(expandArea, mouse.x, mouse.y)
-                            if (itemMouseArea.contains(closeBtnPos)) {
-                                root.dismissAt(index)
-                            } else if (root.manager) {
-                                root.manager.history.setProperty(index, "isExpanded", !model.isExpanded)
-                            }
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (root.manager)
+                                root.manager.history.setProperty(index, "isExpanded", !model.isExpanded);
                         }
                     }
 
@@ -127,20 +241,24 @@ Item {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 2
+
                             RowLayout {
                                 Layout.fillWidth: true
+                                spacing: 8
+
                                 Text {
                                     text: model.notifSummary
-                                    font.family: "JetBrains Mono"
+                                    font.family: theme.fontFamily
                                     font.pixelSize: 12
                                     font.bold: true
                                     color: theme.on_surface
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
                                 }
+
                                 Text {
                                     text: model.notifAppName
-                                    font.family: "JetBrains Mono"
+                                    font.family: theme.fontFamily
                                     font.pixelSize: 10
                                     color: theme.on_surface_variant
                                 }
@@ -148,24 +266,50 @@ Item {
 
                             Text {
                                 text: model.notifBody
-                                font.family: "JetBrains Mono"
+                                font.family: theme.fontFamily
                                 font.pixelSize: 11
                                 color: theme.on_surface_variant
                                 Layout.fillWidth: true
-
                                 wrapMode: Text.WordWrap
                                 maximumLineCount: model.isExpanded ? 100 : 2
                                 elide: Text.ElideRight
                             }
                         }
 
-                        Text {
-                            id: itemMouseArea
-                            text: "󰅖"
-                            font.family: "JetBrains Mono Nerd Font"
-                            font.pixelSize: 14
-                            color: theme.on_surface_variant
+                        Rectangle {
+                            width: 26
+                            height: 26
+                            radius: 8
                             Layout.alignment: Qt.AlignVCenter
+                            color: deleteMouse.containsMouse ? Qt.alpha(theme.error, 0.14) : "transparent"
+
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: 120
+                                }
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "󰅖"
+                                font.family: "JetBrains Mono Nerd Font"
+                                font.pixelSize: 13
+                                color: deleteMouse.containsMouse ? theme.error : theme.on_surface_variant
+
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: 120
+                                    }
+                                }
+                            }
+
+                            MouseArea {
+                                id: deleteMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.dismissAt(index)
+                            }
                         }
                     }
                 }

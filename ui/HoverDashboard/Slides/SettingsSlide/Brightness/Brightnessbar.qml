@@ -3,7 +3,7 @@ import Quickshell.Io
 
 Item {
     id: sliderRoot
-    height: 35
+    height: 40
     width: 390
 
     property color accent: theme.primary
@@ -13,7 +13,7 @@ Item {
     property real managerBrightness: brightnessManager.currentBrightness
     onManagerBrightnessChanged: {
         if (!sliderRoot.dragging)
-            sliderRoot.brightnessValue = sliderRoot.managerBrightness
+            sliderRoot.brightnessValue = sliderRoot.managerBrightness;
     }
 
     Rectangle {
@@ -47,14 +47,14 @@ Item {
             cursorShape: Qt.PointingHandCursor
 
             function updateBrightness(mouse) {
-                let pct = Math.max(0.05, Math.min(1.0, mouse.x / width))
-                sliderRoot.brightnessValue = pct
+                let pct = Math.max(0.05, Math.min(1.0, mouse.x / width));
+                sliderRoot.brightnessValue = pct;
 
-                brightnessManager.setBrightness(pct)
+                brightnessManager.setBrightness(pct);
             }
 
-            onClicked: (mouse) => updateBrightness(mouse)
-            onPositionChanged: (mouse) => updateBrightness(mouse)
+            onClicked: mouse => updateBrightness(mouse)
+            onPositionChanged: mouse => updateBrightness(mouse)
         }
 
         Text {
@@ -64,12 +64,11 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             z: 2
 
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 15
+            font.family: "JetBrains Mono Nerd Font"
+            font.pixelSize: 18
             color: sliderRoot.brightnessValue > 0.10 ? theme.on_primary : theme.on_surface
 
-            text: sliderRoot.brightnessValue < 0.33 ? "󰃟" :
-            sliderRoot.brightnessValue < 0.66 ? "󰃠" : "󰃡"
+            text: sliderRoot.brightnessValue < 0.33 ? "󰃟" : sliderRoot.brightnessValue < 0.66 ? "󰃠" : "󰃡"
         }
 
         Text {
@@ -79,10 +78,16 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             z: 2
 
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: theme.fontFamily
             font.pixelSize: 13
             font.weight: Font.DemiBold
             color: sliderRoot.brightnessValue > 0.90 ? theme.on_primary : theme.on_surface_variant
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: 120
+                }
+            }
 
             text: Math.round(sliderRoot.brightnessValue * 100) + "%"
         }

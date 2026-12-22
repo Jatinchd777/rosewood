@@ -5,41 +5,118 @@
     "showSeconds": true,
     "showDate": true,
     "dateFormat": "long",
+    "customDateFormat": "yyyy-MM-dd",
     "weatherLocation": "Chandigarh",
     "weatherUnit": "metric",
     "showWeather": true,
     "weatherRefreshMinutes": 30,
-    "defaultDashboardTab": 0
+    "defaultDashboardTab": 0,
+    "showCpu": true,
+    "showRam": true,
+    "showPing": true,
+    "showBattery": true,
+    "showWifi": true,
+    "showUser": true,
+    "showHost": true,
+    "pingTarget": "www.google.com",
+    "pingIntervalSeconds": 5,
+    "cpuIntervalSeconds": 1,
+    "ramIntervalSeconds": 3,
+    "mediaMarquee": true,
+    "mediaVolumeStep": 0.05
   },
   "bar": {
-    "marginTop": 5,
-    "exclusiveZone": 26,
+    "marginTop": 10,
+    "exclusiveZone": 30,
     "backgroundOpacity": 0.65,
-    "statusDuration": 500,
-    "workspaceCount": 10
+    "statusDuration": 800,
+    "workspaceCount": 10,
+    "screen": "",
+    "offsetX": 0,
+    "showSeconds": false,
+    "hoverEnabled": true,
+    "reduceMotion": false,
+    "hoverDelayMs": 0,
+    "animationSpeed": 1
   },
   "launcher": {
     "columns": 2,
     "maxResults": 70,
-    "iconSize": 28
+    "iconSize": 28,
+    "shell": "zsh",
+    "calcPrefix": "=",
+    "cmdPrefix": ":",
+    "excludeApps": "",
+    "width": 650,
+    "height": 500,
+    "favorites": "Zen Browser"
   },
   "wallpaper": {
     "directory": "~/Pictures/wallpapers",
-    "transitionDuration": 1.5,
+    "transitionDuration": 2,
     "transitionType": "random",
     "resizeMode": "crop",
-    "effect": "outline"
+    "effect": "outline",
+    "generatePalette": true,
+    "columns": 3
   },
   "notifications": {
     "toastTimeout": 3000,
     "keepExpired": true,
     "doNotDisturb": false,
-    "historyLimit": 50
+    "historyLimit": 50,
+    "width": 400,
+    "defaultExpanded": true,
+    "persistHistory": false
   },
   "lock": {
     "monitor": "eDP-1",
     "useScreenshot": true,
     "blur": 28,
-    "dim": 0.55
+    "dim": 0.55,
+    "clockFormat": "12h",
+    "dateFormat": "long",
+    "showDate": true,
+    "showUser": true,
+    "showHint": true,
+    "hintText": "PRESS ANY KEY TO UNLOCK",
+    "passwordPlaceholder": "Password...",
+    "hideTimeout": 4000
+  },
+  "controls": {
+    "showBluetooth": true,
+    "showNetwork": true,
+    "showNightLight": true,
+    "showAwake": true,
+    "showAeroplane": true,
+    "showPowerProfile": true,
+    "showMicrophone": true,
+    "showScreenshot": true,
+    "showScreenRecord": true,
+    "nightLightTemperature": 4500,
+    "recordDirectory": "~/Videos",
+    "screenshotScript": "~/.config/hypr/scripts/ScreenShot.sh",
+    "recordFps": 60,
+    "recordAudio": true,
+    "volumeSound": true,
+    "volumeSoundScript": "~/.config/hypr/scripts/Sounds.sh"
+  },
+  "clipboard": {
+    "historyLimit": 20,
+    "watchImages": true,
+    "persist": false
+  },
+  "power": {
+    "showPower": true,
+    "showReboot": true,
+    "showSuspend": false,
+    "showHibernate": true,
+    "showLock": true,
+    "showLogout": true,
+    "confirm": true
+  },
+  "theme": {
+    "accent": "",
+    "fontFamily": "Jetbrains Mono Nerd Font"
   }
 }

@@ -132,7 +132,7 @@ Item {
         Text {
             text: root.weatherIcon
             color: root.accent
-            font.family: "JetBrains Mono Nerd Font Propo"
+            font.family: "JetBrains Mono Nerd Font"
             font.pixelSize: 14
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -140,7 +140,7 @@ Item {
         Text {
             text: root.weatherTemp
             color: theme.on_surface_variant
-            font.family: "JetBrains Mono"
+            font.family: theme.fontFamily
             font.pixelSize: 13
             font.bold: true
             anchors.verticalCenter: parent.verticalCenter

@@ -48,21 +48,22 @@ Item {
             cursorShape: Qt.PointingHandCursor
 
             function updateVisualVolume(mouse) {
-                let pct = Math.max(0.0, Math.min(1.0, mouse.x / width))
-                settingsAudioRoot.localDragVolume = pct
+                let pct = Math.max(0.0, Math.min(1.0, mouse.x / width));
+                settingsAudioRoot.localDragVolume = pct;
             }
 
             function commitVolumeToSystem() {
-                if (!settingsAudioRoot.sink?.audio) return
-                settingsAudioRoot.sink.audio.volume = settingsAudioRoot.localDragVolume
+                if (!settingsAudioRoot.sink?.audio)
+                    return;
+                settingsAudioRoot.sink.audio.volume = settingsAudioRoot.localDragVolume;
             }
 
-            onClicked: (mouse) => {
-                updateVisualVolume(mouse)
-                commitVolumeToSystem()
+            onClicked: mouse => {
+                updateVisualVolume(mouse);
+                commitVolumeToSystem();
             }
 
-            onPositionChanged: (mouse) => updateVisualVolume(mouse)
+            onPositionChanged: mouse => updateVisualVolume(mouse)
 
             onReleased: commitVolumeToSystem()
         }
@@ -74,13 +75,11 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             z: 2
 
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 20
+            font.family: "JetBrains Mono Nerd Font"
+            font.pixelSize: 18
             color: settingsAudioRoot.muted ? theme.error : (settingsAudioRoot.visualVolume > 0.10 ? theme.on_primary : theme.on_surface)
 
-            text: settingsAudioRoot.muted ? "󰝟" :
-            settingsAudioRoot.visualVolume < 0.33 ? "󰕿" :
-            settingsAudioRoot.visualVolume < 0.66 ? "󰖀" : "󰕾"
+            text: settingsAudioRoot.muted ? "󰝟" : settingsAudioRoot.visualVolume < 0.33 ? "󰕿" : settingsAudioRoot.visualVolume < 0.66 ? "󰖀" : "󰕾"
         }
 
         Text {
@@ -90,12 +89,18 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             z: 2
 
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: theme.fontFamily
             font.pixelSize: 13
             font.weight: Font.DemiBold
-            color: settingsAudioRoot.visualVolume > 0.90 ? theme.on_primary : theme.on_surface_variant
+            color: settingsAudioRoot.muted ? theme.error : (settingsAudioRoot.visualVolume > 0.90 ? theme.on_primary : theme.on_surface_variant)
 
             text: settingsAudioRoot.muted ? "muted" : Math.round(settingsAudioRoot.visualVolume * 100) + "%"
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: 120
+                }
+            }
         }
     }
 }

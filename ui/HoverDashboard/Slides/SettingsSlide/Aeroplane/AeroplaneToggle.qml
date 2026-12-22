@@ -1,48 +1,39 @@
 import QtQuick
 import Quickshell.Io
+import ".."
 
-Rectangle {
+ControlPill {
     id: toggleRoot
-    width: 120
-    height: 40
-    radius: height / 2
 
-    property color accent: theme.primary
     property bool isActive: false
 
-    color: isActive ? accent : Qt.alpha(theme.surface, 0.4)
-    border.color: isActive ? accent : Qt.alpha(theme.surface_variant, 0.4)
-    border.width: 1
-
-    Behavior on color { ColorAnimation { duration: 150 } }
-    Behavior on border.color { ColorAnimation { duration: 150 } }
+    icon: "󰀝"
+    label: isActive ? "Flight" : "Normal"
+    active: isActive
 
     Process {
         id: rfkillProc
     }
 
-    MouseArea {
-        id: toggleMouseArea
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-
-        onClicked: {
-            if (!toggleRoot.isActive) {
-                rfkillProc.exec(["rfkill", "block", "all"])
-            } else {
-                rfkillProc.exec(["rfkill", "unblock", "all"])
+    Process {
+        id: stateProc
+        stdout: SplitParser {
+            onRead: data => {
+                toggleRoot.isActive = data.trim() === "1";
             }
-            toggleRoot.isActive = !toggleRoot.isActive
         }
     }
 
-    Text {
-        anchors.centerIn: parent
-        text: toggleRoot.isActive ? "󰀝  Flight" : "󰀝  Normal"
+    Component.onCompleted: {
+        stateProc.exec(["bash", "-c", "blocked=$(rfkill list | grep -c 'Soft blocked: yes'); open=$(rfkill list | grep -c 'Soft blocked: no'); [ \"$blocked\" -gt 0 ] && [ \"$open\" -eq 0 ] && echo 1 || echo 0"]);
+    }
 
-        color: toggleRoot.isActive ? theme.on_primary : theme.on_surface_variant
-        font.pixelSize: 13
-        font.weight: toggleRoot.isActive ? Font.DemiBold : Font.Normal
-        font.letterSpacing: 0.3
+    onClicked: {
+        if (!toggleRoot.isActive) {
+            rfkillProc.exec(["rfkill", "block", "all"]);
+        } else {
+            rfkillProc.exec(["rfkill", "unblock", "all"]);
+        }
+        toggleRoot.isActive = !toggleRoot.isActive;
     }
 }

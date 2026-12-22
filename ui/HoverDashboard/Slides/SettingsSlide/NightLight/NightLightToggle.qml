@@ -1,51 +1,42 @@
 import QtQuick
 import Quickshell.Io
+import ".."
 
-Rectangle {
+ControlPill {
     id: toggleRoot
-    width: 120
-    height: 40
-    radius: height / 2
 
-    property color accent: theme.primary
-
+    property var settings
     property bool isActive: false
 
-    color: isActive ? accent : Qt.alpha(theme.surface, 0.4)
-    border.color: isActive ? accent : Qt.alpha(theme.surface_variant, 0.4)
-    border.width: 1
-
-    Behavior on color { ColorAnimation { duration: 150 } }
-    Behavior on border.color { ColorAnimation { duration: 150 } }
+    icon: "󰖔"
+    label: isActive ? "Night Light" : "Day Light"
+    active: isActive
 
     Process {
         id: sunsetProc
     }
 
-    MouseArea {
-        id: toggleMouseArea
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-
-        onClicked: {
-
-            if (!toggleRoot.isActive) {
-                sunsetProc.command = ["hyprsunset", "-t", "4500"]
-                sunsetProc.running = true
-            } else {
-                sunsetProc.running = false
+    Process {
+        id: stateProc
+        stdout: SplitParser {
+            onRead: data => {
+                toggleRoot.isActive = data.trim() === "1";
             }
-            toggleRoot.isActive = !toggleRoot.isActive
         }
     }
 
-    Text {
-        anchors.centerIn: parent
-        text: toggleRoot.isActive? "󰖔  Night Light" : "󰖔  Day Light"
+    Component.onCompleted: {
+        stateProc.exec(["bash", "-c", "pgrep -x hyprsunset >/dev/null && echo 1 || echo 0"]);
+    }
 
-        color: toggleRoot.isActive ? theme.on_primary : theme.on_surface_variant
-        font.pixelSize: 13
-        font.weight: toggleRoot.isActive ? Font.DemiBold : Font.Normal
-        font.letterSpacing: 0.3
+    onClicked: {
+        if (!toggleRoot.isActive) {
+            const temp = toggleRoot.settings ? toggleRoot.settings.controlsNightLightTemp : 4500;
+            sunsetProc.command = ["hyprsunset", "-t", String(temp)];
+            sunsetProc.running = true;
+        } else {
+            sunsetProc.running = false;
+        }
+        toggleRoot.isActive = !toggleRoot.isActive;
     }
 }

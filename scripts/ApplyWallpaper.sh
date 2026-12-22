@@ -14,6 +14,7 @@ TRANSITION_DURATION="${2:-0.75}"
 TRANSITION_TYPE="${3:-random}"
 RESIZE_MODE="${4:-crop}"
 TRANSITION_EFFECT="${5:-auto}"
+GENERATE_PALETTE="${6:-true}"
 
 if [ -z "$WALLPAPER_PATH" ]; then
     exit 1
@@ -93,7 +94,7 @@ fi
 # own lock, and one that has been overtaken by a newer pick exits without doing
 # anything. fd 9 is closed: the wallpaper lock must not stay held while wallust
 # works, or the next click would wait for it.
-if [ -f "$WALLUST_SCRIPT" ]; then
+if [ "$GENERATE_PALETTE" = "true" ] && [ -f "$WALLUST_SCRIPT" ]; then
     (
         exec 9>&-
         if exec 8>"${XDG_RUNTIME_DIR:-/tmp}/rosewood-wallust.lock" 2>/dev/null; then
@@ -106,7 +107,7 @@ if [ -f "$WALLUST_SCRIPT" ]; then
         pkill -USR1 kitty 2>/dev/null || true
         pkill -USR1 cava 2>/dev/null || true
     ) >/dev/null 2>&1 &
-else
+elif [ "$GENERATE_PALETTE" = "true" ]; then
     echo "Warning: WallustAwww.sh not found; the palette may be stale" >&2
 fi
 

@@ -1,24 +1,21 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import ".."
 
-Rectangle {
+ControlPill {
     id: toggleRoot
-    width: 120
-    height: 40
-    radius: height / 2
 
-    property color accent: theme.primary
     property bool isActive: false
     property bool isOpen: true
-    property string outputDir: (Quickshell.env("HOME") || "") + "/Videos"
+    property var settings
+    property string outputDir: settings ? settings.resolvePath(settings.controlsRecordDirectory) : (Quickshell.env("HOME") || "") + "/Videos"
 
-    color: isActive ? theme.error : Qt.alpha(theme.surface, 0.4)
-    border.color: isActive ? theme.error : Qt.alpha(theme.surface_variant, 0.4)
-    border.width: 1
-
-    Behavior on color { ColorAnimation { duration: 150 } }
-    Behavior on border.color { ColorAnimation { duration: 150 } }
+    icon: isActive ? "󰑋" : "󰻃"
+    label: isActive ? "Rec" : "Record"
+    active: isActive
+    activeColor: theme.error
+    activeContentColor: theme.on_error
 
     Process {
         id: recProc
@@ -27,10 +24,9 @@ Rectangle {
     Process {
         id: stateProc
         stdout: SplitParser {
-            onRead: (data) => {
-                if (data.trim() === "1") {
-                    toggleRoot.isActive = true
-                }
+            onRead: data => {
+                if (data.trim() === "1")
+                    toggleRoot.isActive = true;
             }
         }
     }
@@ -38,10 +34,9 @@ Rectangle {
     Process {
         id: checkProc
         stdout: SplitParser {
-            onRead: (data) => {
-                if (data.trim() === "0" && toggleRoot.isActive) {
-                    toggleRoot.isActive = false
-                }
+            onRead: data => {
+                if (data.trim() === "0" && toggleRoot.isActive)
+                    toggleRoot.isActive = false;
             }
         }
     }
@@ -52,28 +47,25 @@ Rectangle {
         repeat: true
         running: toggleRoot.isActive && toggleRoot.isOpen
         onTriggered: {
-            checkProc.exec(["bash", "-c", "~/.config/quickshell/scripts/recorder.sh running"])
+            checkProc.exec(["bash", "-c", "~/.config/quickshell/scripts/recorder.sh running"]);
         }
     }
 
     Component.onCompleted: {
-        stateProc.exec(["bash", "-c", "~/.config/quickshell/scripts/recorder.sh state"])
+        stateProc.exec(["bash", "-c", "~/.config/quickshell/scripts/recorder.sh state"]);
     }
 
-    MouseArea {
-        id: clickArea
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-
-        onClicked: {
-            if (!toggleRoot.isActive) {
-                var filename = "recording_" + new Date().toISOString().replace(/[:.]/g, "-") + ".mp4"
-                recProc.exec(["bash", "-c", "~/.config/quickshell/scripts/recorder.sh start " + toggleRoot.outputDir + "/" + filename])
-                toggleRoot.isActive = true
-            } else {
-                recProc.exec(["bash", "-c", "~/.config/quickshell/scripts/recorder.sh stop"])
-                toggleRoot.isActive = false
-            }
+    onClicked: {
+        if (!toggleRoot.isActive) {
+            const filename = "recording_" + new Date().toISOString().replace(/[:.]/g, "-") + ".mp4";
+            const fps = toggleRoot.settings ? toggleRoot.settings.controlsRecordFps : 60;
+            const audio = toggleRoot.settings ? toggleRoot.settings.controlsRecordAudio : true;
+            const output = toggleRoot.outputDir + "/" + filename;
+            recProc.exec(["bash", "-c", "~/.config/quickshell/scripts/recorder.sh start \"$1\" \"$2\" \"$3\"", "_", output, String(fps), audio ? "true" : "false"]);
+            toggleRoot.isActive = true;
+        } else {
+            recProc.exec(["bash", "-c", "~/.config/quickshell/scripts/recorder.sh stop"]);
+            toggleRoot.isActive = false;
         }
     }
 
@@ -82,7 +74,7 @@ Rectangle {
         width: 8
         height: 8
         radius: 4
-        color: theme.error
+        color: theme.on_error
         anchors.right: parent.right
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
@@ -92,17 +84,16 @@ Rectangle {
             // repainting at 60 fps even when nothing is being recorded.
             running: toggleRoot.isOpen && toggleRoot.isActive
             loops: Animation.Infinite
-            NumberAnimation { to: 0.2; duration: 600; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 1.0; duration: 600; easing.type: Easing.InOutSine }
+            NumberAnimation {
+                to: 0.2
+                duration: 600
+                easing.type: Easing.InOutSine
+            }
+            NumberAnimation {
+                to: 1.0
+                duration: 600
+                easing.type: Easing.InOutSine
+            }
         }
-    }
-
-    Text {
-        anchors.centerIn: parent
-        text: toggleRoot.isActive ? "󰑋  Rec" : "󰻃  Record"
-        color: toggleRoot.isActive ? theme.on_primary : theme.on_surface_variant
-        font.pixelSize: 13
-        font.weight: toggleRoot.isActive ? Font.DemiBold : Font.Normal
-        font.letterSpacing: 0.3
     }
 }

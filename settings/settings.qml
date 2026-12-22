@@ -21,6 +21,8 @@ FloatingWindow {
 
     ThemeEngine {
         id: colors
+        accentOverride: store.themeAccent
+        fontFamily: store.themeFontFamily
     }
 
     RosewoodSettings {
@@ -32,42 +34,81 @@ FloatingWindow {
     property bool confirmReset: false
 
     readonly property var pages: [
-        { icon: "󰕮", label: "Dashboard" },
-        { icon: "󰍹", label: "Bar" },
-        { icon: "󰀻", label: "Launcher" },
-        { icon: "󰸉", label: "Wallpaper" },
-        { icon: "󰂚", label: "Notifications" },
-        { icon: "󰌾", label: "Lock Screen" }
+        {
+            icon: "󰕮",
+            label: "Dashboard",
+            section: "SHELL"
+        },
+        {
+            icon: "󰍹",
+            label: "Bar",
+            section: "SHELL"
+        },
+        {
+            icon: "󰀻",
+            label: "Launcher",
+            section: "SHELL"
+        },
+        {
+            icon: "󰸉",
+            label: "Wallpaper",
+            section: "SHELL"
+        },
+        {
+            icon: "󰂚",
+            label: "Notifications",
+            section: "SHELL"
+        },
+        {
+            icon: "󰌾",
+            label: "Lock Screen",
+            section: "SHELL"
+        },
+        {
+            icon: "󰒓",
+            label: "Controls",
+            section: "SYSTEM"
+        },
+        {
+            icon: "󰅍",
+            label: "Clipboard",
+            section: "SYSTEM"
+        },
+        {
+            icon: "󰐥",
+            label: "Power Menu",
+            section: "SYSTEM"
+        },
+        {
+            icon: "󰏘",
+            label: "Theme",
+            section: "SYSTEM"
+        }
     ]
-    //
-    // readonly property string statusText: store.parseError !== ""
-    //     ? "Invalid JSON"
-    //     : (store.pendingSave ? "Saving…" : "Saved")
-    //
-    // readonly property color statusColor: store.parseError !== ""
-    //     ? colors.error
-    //     : (store.pendingSave ? colors.on_surface_variant : colors.primary)
-    //
+
+    readonly property string statusText: store.parseError !== "" ? "Invalid JSON" : (store.pendingSave ? "Saving…" : "Saved")
+
+    readonly property color statusColor: store.parseError !== "" ? colors.error : (store.pendingSave ? colors.on_surface_variant : colors.primary)
     // // Wayland clients cannot float, place, or raise themselves. Hyprland owns
     // that, so reapply the floating geometry whenever the window is shown.
     readonly property string placeScript: (Quickshell.env("HOME") || "") + "/.config/quickshell/settings/place.sh"
 
     function placeSelf(): void {
         if (window.visible)
-            Quickshell.execDetached(["bash", window.placeScript])
+            Quickshell.execDetached(["bash", window.placeScript]);
     }
 
     function showAndFocus(): void {
-        window.visible = true
-        window.resetPages()
-        placeTimer.restart()
+        window.visible = true;
+        window.resetPages();
+        placeTimer.restart();
     }
 
     function resetPages(): void {
         for (let i = 0; i < pagesStack.children.length; i++) {
-            const page = pagesStack.children[i]
+            const page = pagesStack.children[i];
             if (page.scrollToTop)
-                page.scrollToTop()
+                page.scrollToTop();
         }
     }
 
@@ -81,27 +122,27 @@ FloatingWindow {
         target: "settings"
 
         function open(): void {
-            window.showAndFocus()
+            window.showAndFocus();
         }
 
         function hide(): void {
-            window.visible = false
+            window.visible = false;
         }
 
         function toggle(): void {
             if (window.visible)
-                window.visible = false
+                window.visible = false;
             else
-                window.showAndFocus()
+                window.showAndFocus();
         }
 
         function page(index: int): void {
             if (index >= 0 && index < window.pages.length)
-                window.currentPage = index
+                window.currentPage = index;
         }
 
         function reset(): void {
-            store.resetDefaults()
+            store.resetDefaults();
         }
     }
 
@@ -131,7 +172,9 @@ FloatingWindow {
         border.color: Qt.alpha(colors.surface_variant, 0.35)
 
         Behavior on color {
-            ColorAnimation { duration: 200 }
+            ColorAnimation {
+                duration: 200
+            }
         }
 
         RowLayout {
@@ -185,7 +228,7 @@ FloatingWindow {
                             Text {
                                 text: "rosewood"
                                 color: colors.on_background
-                                font.family: "JetBrains Mono"
+                                font.family: colors.fontFamily
                                 font.pixelSize: 16
                                 font.weight: Font.Bold
                                 font.letterSpacing: -0.3
@@ -194,69 +237,138 @@ FloatingWindow {
                             Text {
                                 text: "settings"
                                 color: colors.on_surface_variant
-                                font.family: "JetBrains Mono"
+                                font.family: colors.fontFamily
                                 font.pixelSize: 10
                                 font.letterSpacing: 1.4
                             }
                         }
                     }
 
-                    Repeater {
-                        model: window.pages
+                    Flickable {
+                        id: navFlick
 
-                        SidebarButton {
-                            required property var modelData
-                            required property int index
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        contentWidth: width
+                        contentHeight: navColumn.implicitHeight
+                        boundsBehavior: Flickable.StopAtBounds
+                        interactive: contentHeight > height
 
-                            Layout.fillWidth: true
-                            theme: colors
-                            icon: modelData.icon
-                            label: modelData.label
-                            active: window.currentPage === index
-                            onClicked: window.currentPage = index
+                        ScrollBar.vertical: ScrollBar {
+                            id: navScroll
+
+                            policy: navFlick.contentHeight > navFlick.height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+                            width: 4
+
+                            contentItem: Rectangle {
+                                implicitWidth: 4
+                                radius: 2
+                                color: Qt.alpha(colors.primary, 0.45)
+                                visible: navScroll.size < 1.0
+                            }
+                        }
+
+                        ColumnLayout {
+                            id: navColumn
+
+                            width: navFlick.width - 6
+                            spacing: 2
+
+                            Repeater {
+                                model: window.pages
+
+                                ColumnLayout {
+                                    id: navItem
+
+                                    required property var modelData
+                                    required property int index
+
+                                    Layout.fillWidth: true
+                                    spacing: 2
+
+                                    Text {
+                                        visible: navItem.index === 0 || window.pages[navItem.index - 1].section !== navItem.modelData.section
+                                        Layout.topMargin: navItem.index === 0 ? 0 : 10
+                                        Layout.leftMargin: 12
+                                        Layout.bottomMargin: 3
+                                        text: navItem.modelData.section
+                                        color: Qt.alpha(colors.on_surface_variant, 0.55)
+                                        font.family: colors.fontFamily
+                                        font.pixelSize: 9
+                                        font.weight: Font.Bold
+                                        font.letterSpacing: 1.5
+                                    }
+
+                                    SidebarButton {
+                                        Layout.fillWidth: true
+                                        theme: colors
+                                        icon: navItem.modelData.icon
+                                        label: navItem.modelData.label
+                                        active: window.currentPage === navItem.index
+                                        onClicked: window.currentPage = navItem.index
+                                    }
+                                }
+                            }
                         }
                     }
 
-                    Item {
-                        Layout.fillHeight: true
-                    }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 30
+                        radius: 8
+                        color: Qt.alpha(colors.surface_container, 0.45)
+                        border.width: 1
+                        border.color: Qt.alpha(colors.surface_variant, 0.4)
 
-                    // Rectangle {
-                    //     Layout.fillWidth: true
-                    //     Layout.preferredHeight: 30
-                    //     radius: 8
-                    //     color: Qt.alpha(colors.surface, 0.4)
-                    //     border.width: 1
-                    //     border.color: Qt.alpha(colors.surface_variant, 0.3)
-                    //
-                    //     Row {
-                    //         anchors.centerIn: parent
-                    //         spacing: 7
-                    //
-                    //         Rectangle {
-                    //             width: 6
-                    //             height: 6
-                    //             radius: 3
-                    //             anchors.verticalCenter: parent.verticalCenter
-                    //             color: window.statusColor
-                    //         }
-                    //
-                    //         Text {
-                    //             text: window.statusText
-                    //             color: window.statusColor
-                    //             font.family: "JetBrains Mono"
-                    //             font.pixelSize: 10
-                    //             font.weight: Font.DemiBold
-                    //         }
-                    //     }
-                    // }
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 7
+
+                            Rectangle {
+                                width: 6
+                                height: 6
+                                radius: 3
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: window.statusColor
+
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: 160
+                                    }
+                                }
+                            }
+
+                            Text {
+                                text: window.statusText
+                                color: window.statusColor
+                                font.family: colors.fontFamily
+                                font.pixelSize: 10
+                                font.weight: Font.DemiBold
+
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: 160
+                                    }
+                                }
+                            }
+                        }
+
+                        HoverHandler {
+                            id: statusHover
+                        }
+
+                        ToolTip.visible: statusHover.hovered
+                        ToolTip.delay: 400
+                        ToolTip.text: store.parseError !== "" ? store.parseError : store.path
+                    }
 
                     Text {
                         Layout.fillWidth: true
                         Layout.topMargin: 2
                         text: "settings.json"
                         color: Qt.alpha(colors.on_surface_variant, 0.7)
-                        font.family: "JetBrains Mono"
+                        font.family: colors.fontFamily
                         font.pixelSize: 10
                         elide: Text.ElideMiddle
 
@@ -325,15 +437,43 @@ FloatingWindow {
                     theme: colors
                     settings: store
                 }
+
+                ControlsPage {
+                    theme: colors
+                    settings: store
+                }
+
+                ClipboardPage {
+                    theme: colors
+                    settings: store
+                }
+
+                PowerPage {
+                    theme: colors
+                    settings: store
+                }
+
+                ThemePage {
+                    theme: colors
+                    settings: store
+                }
             }
         }
 
         Rectangle {
             anchors.fill: parent
             z: 100
-            visible: window.confirmReset
+            visible: opacity > 0
+            opacity: window.confirmReset ? 1 : 0
             radius: surface.radius
             color: Qt.alpha("#000000", 0.45)
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 160
+                    easing.type: Easing.OutCubic
+                }
+            }
 
             MouseArea {
                 anchors.fill: parent
@@ -341,13 +481,31 @@ FloatingWindow {
             }
 
             Rectangle {
+                id: resetDialog
+
                 anchors.centerIn: parent
-                width: 390
-                height: resetLayout.implicitHeight + 44
+                width: 400
+                height: resetLayout.implicitHeight + 40
                 radius: 14
                 color: Qt.alpha(colors.background, 0.96)
                 border.width: 1
                 border.color: Qt.alpha(colors.surface_variant, 0.4)
+                opacity: window.confirmReset ? 1 : 0
+                scale: window.confirmReset ? 1 : 0.96
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 160
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: 180
+                        easing.type: Easing.OutCubic
+                    }
+                }
 
                 MouseArea {
                     anchors.fill: parent
@@ -357,26 +515,51 @@ FloatingWindow {
                     id: resetLayout
 
                     anchors.fill: parent
-                    anchors.margins: 22
+                    anchors.margins: 20
                     spacing: 10
 
-                    Text {
+                    RowLayout {
                         Layout.fillWidth: true
-                        text: "Reset settings?"
-                        color: colors.on_background
-                        font.family: "JetBrains Mono"
-                        font.pixelSize: 18
-                        font.weight: Font.Bold
-                    }
+                        spacing: 12
 
-                    Text {
-                        Layout.fillWidth: true
-                        text: "All values will return to their defaults. This cannot be undone."
-                        color: colors.on_surface_variant
-                        font.family: "JetBrains Mono"
-                        font.pixelSize: 12
-                        lineHeight: 1.25
-                        wrapMode: Text.WordWrap
+                        Rectangle {
+                            Layout.preferredWidth: 34
+                            Layout.preferredHeight: 34
+                            radius: 10
+                            color: Qt.alpha(colors.error, 0.16)
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "󰀪"
+                                color: colors.error
+                                font.family: "JetBrains Mono Nerd Font"
+                                font.pixelSize: 17
+                            }
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 1
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: "Reset settings?"
+                                color: colors.on_background
+                                font.family: colors.fontFamily
+                                font.pixelSize: 17
+                                font.weight: Font.Bold
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: "All values return to their defaults. This cannot be undone."
+                                color: colors.on_surface_variant
+                                font.family: colors.fontFamily
+                                font.pixelSize: 11
+                                lineHeight: 1.25
+                                wrapMode: Text.WordWrap
+                            }
+                        }
                     }
 
                     RowLayout {
@@ -392,11 +575,12 @@ FloatingWindow {
 
                         ActionButton {
                             theme: colors
-                            text: "Reset"
-                            primary: true
+                            text: "Reset defaults"
+                            icon: "󰑐"
+                            danger: true
                             onClicked: {
-                                store.resetDefaults()
-                                window.confirmReset = false
+                                store.resetDefaults();
+                                window.confirmReset = false;
                             }
                         }
                     }

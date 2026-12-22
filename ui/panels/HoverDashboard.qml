@@ -79,12 +79,14 @@ Item {
     MediaSlide {
         visible: dashboardRoot.activeTab === 1
         isOpen: dashboardRoot.isOpen
+        settings: dashboardRoot.settings
     }
 
     SettingsSlide {
         visible: dashboardRoot.activeTab === 2
         anchors.fill: parent
         isOpen: dashboardRoot.isOpen
+        settings: dashboardRoot.settings
 
         currentSubState: dashboardRoot.subState
 

@@ -9,6 +9,7 @@ Item {
     z: -1
 
     property bool isOpen: false
+    property var settings
 
     Behavior on opacity {
         NumberAnimation {
@@ -69,7 +70,7 @@ Item {
 
         Text {
             text: "󰄽"
-            font { family: "JetBrains Mono Nerd Font Propo"; pixelSize: 16 }
+            font { family: "JetBrains Mono Nerd Font"; pixelSize: 16 }
             color: playerList.length > 1 ? theme.on_surface_variant : "transparent"
             anchors.verticalCenter: parent.verticalCenter
             scale: leftHover.containsMouse ? 1.25 : 1.0
@@ -102,7 +103,8 @@ Item {
                     onWheel: (wheel) => {
                         let p = activePlayer;
                         if (!p || !p.volumeSupported) return;
-                        let delta = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
+                        const step = mediaSlide.settings ? mediaSlide.settings.mediaVolumeStep : 0.05;
+                        let delta = wheel.angleDelta.y > 0 ? step : -step;
                         p.volume = Math.max(0, Math.min(1, p.volume + delta));
                         volIndicator.opacity = 1;
                         volTimer.restart();
@@ -114,7 +116,7 @@ Item {
                     anchors.centerIn: parent
                     text: Math.round((activePlayer?.volume ?? 0) * 100) + "%"
                     color: theme.on_surface
-                    font { family: "JetBrains Mono"; pixelSize: 16; bold: true }
+                    font { family: theme.fontFamily; pixelSize: 16; bold: true }
                     opacity: 0
                     z: 10
                     Behavior on opacity { NumberAnimation { duration: 200 } }
@@ -182,7 +184,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: "󰎆"
-                        font { family: "JetBrains Mono Nerd Font Propo"; pixelSize: 48 }
+                        font { family: "JetBrains Mono Nerd Font"; pixelSize: 48 }
                         color: theme.outline
                         visible: playerList.length === 0 || !playerList[playerIndex % playerList.length].trackArtUrl
                     }
@@ -197,7 +199,7 @@ Item {
                 Text {
                     text: playerList.length > 0 ? playerList[playerIndex % playerList.length].identity : ""
                     color: theme.on_surface_variant
-                    font { family: "JetBrains Mono"; pixelSize: 9 }
+                    font { family: theme.fontFamily; pixelSize: 9 }
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     opacity: playerList.length > 0 ? 0.9 : 0
@@ -213,7 +215,7 @@ Item {
                         id: titleText
                         text: playerList.length > 0 ? playerList[playerIndex % playerList.length].trackTitle : "No media"
                         color: theme.on_surface_variant
-                        font { family: "JetBrains Mono"; pixelSize: 14; bold: true }
+                        font { family: theme.fontFamily; pixelSize: 14; bold: true }
                         x: 0
 
                         Component.onCompleted: centerX()
@@ -227,7 +229,7 @@ Item {
 
                         SequentialAnimation on x {
                             id: marqueeAnim
-                            running: mediaSlide.isOpen && mediaSlide.visible && titleText.text.length >= 25 && playerList.length > 0 && playerList[playerIndex % playerList.length].isPlaying
+                            running: mediaSlide.isOpen && mediaSlide.visible && (mediaSlide.settings ? mediaSlide.settings.mediaMarquee : true) && titleText.text.length >= 25 && playerList.length > 0 && playerList[playerIndex % playerList.length].isPlaying
                             loops: Animation.Infinite
                             onRunningChanged: {
                                 if (!running) {
@@ -256,7 +258,7 @@ Item {
                 Text {
                     text: playerList.length > 0 ? playerList[playerIndex % playerList.length].trackArtist : "Unknown"
                     color: theme.on_surface_variant
-                    font { family: "JetBrains Mono"; pixelSize: 11 }
+                    font { family: theme.fontFamily; pixelSize: 11 }
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
@@ -270,14 +272,14 @@ Item {
                         anchors.left: parent.left
                         text: formatTime(playerList.length > 0 ? playerList[playerIndex % playerList.length].position : 0)
                         color: theme.on_surface_variant
-                        font { family: "JetBrains Mono"; pixelSize: 9 }
+                        font { family: theme.fontFamily; pixelSize: 9 }
                     }
                     Text {
                         id: totalTimeText
                         anchors.right: parent.right
                         text: formatTime(playerList.length > 0 ? playerList[playerIndex % playerList.length].length : 0)
                         color: theme.on_surface_variant
-                        font { family: "JetBrains Mono"; pixelSize: 9 }
+                        font { family: theme.fontFamily; pixelSize: 9 }
                     }
                 }
 
@@ -318,7 +320,7 @@ Item {
 
                     Text {
                         text: "󰒝"
-                        font { family: "JetBrains Mono Nerd Font Propo"; pixelSize: 12 }
+                        font { family: "JetBrains Mono Nerd Font"; pixelSize: 12 }
                         color: {
                             let p = playerList.length > 0 ? playerList[playerIndex % playerList.length] : null;
                             return (p && p.shuffle) ? accent : theme.on_surface_variant;
@@ -349,7 +351,7 @@ Item {
                             return p.loopStatus === Mpris.LoopTrack ? "󰑘" :
                             p.loopStatus === Mpris.LoopPlaylist ? "󰑖" : "󰑗";
                         }
-                        font { family: "JetBrains Mono Nerd Font Propo"; pixelSize: 12 }
+                        font { family: "JetBrains Mono Nerd Font"; pixelSize: 12 }
                         color: {
                             let p = playerList.length > 0 ? playerList[playerIndex % playerList.length] : null;
                             return (p && p.loopStatus !== Mpris.LoopNone) ? accent : theme.on_surface_variant;
@@ -384,7 +386,7 @@ Item {
 
                     Text {
                         text: "󰒮"
-                        font { family: "JetBrains Mono Nerd Font Propo"; pixelSize: 18 }
+                        font { family: "JetBrains Mono Nerd Font"; pixelSize: 18 }
                         color: theme.on_surface
                         scale: prevHover.containsMouse ? 1.25 : 1.0
                         Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
@@ -406,7 +408,7 @@ Item {
                             let p = playerList.length > 0 ? playerList[playerIndex % playerList.length] : null;
                             return p?.isPlaying ? "󰏤" : "󰐊";
                         }
-                        font { family: "JetBrains Mono Nerd Font Propo"; pixelSize: 18 }
+                        font { family: "JetBrains Mono Nerd Font"; pixelSize: 18 }
                         color: theme.on_surface
                         scale: playHover.containsMouse ? 1.2 : 1.0
                         Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
@@ -425,7 +427,7 @@ Item {
 
                     Text {
                         text: "󰒭"
-                        font { family: "JetBrains Mono Nerd Font Propo"; pixelSize: 18 }
+                        font { family: "JetBrains Mono Nerd Font"; pixelSize: 18 }
                         color: theme.on_surface
                         scale: nextHover.containsMouse ? 1.25 : 1.0
                         Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
@@ -447,7 +449,7 @@ Item {
 
         Text {
             text: "󰄾"
-            font { family: "JetBrains Mono Nerd Font Propo"; pixelSize: 16 }
+            font { family: "JetBrains Mono Nerd Font"; pixelSize: 16 }
             color: playerList.length > 1 ? theme.on_surface_variant : "transparent"
             anchors.verticalCenter: parent.verticalCenter
             scale: rightHover.containsMouse ? 1.25 : 1.0

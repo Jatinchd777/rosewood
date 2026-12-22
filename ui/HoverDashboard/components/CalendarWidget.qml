@@ -56,7 +56,7 @@ Item {
 
                 Text {
                     text: viewDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
-                    font.family: "JetBrains Mono"
+                    font.family: theme.fontFamily
                     font.pixelSize: 13
                     font.bold: true
                     color: theme.on_surface
@@ -111,7 +111,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: modelData
-                        font.family: "JetBrains Mono nerd font"
+                        font.family: theme.fontFamily
                         font.pixelSize: 14
                         font.bold: true
                         color: root.accent
@@ -169,7 +169,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: dayNumber
-                        font.family: "JetBrains Mono nerd font"
+                        font.family: theme.fontFamily
                         font.pixelSize: 12
                         font.bold: isToday
 

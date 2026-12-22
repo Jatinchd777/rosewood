@@ -18,6 +18,21 @@ Rectangle {
     readonly property bool useCapturedDesktop: root.screenshot && (root.settings ? root.settings.lockUseScreenshot : true)
     readonly property int blurAmount: root.settings ? root.settings.lockBlur : 32
     readonly property real dimAmount: root.settings ? root.settings.lockDim : 0.45
+    readonly property bool use12h: root.settings ? root.settings.lockClockFormat === "12h" : false
+    readonly property bool showDate: root.settings ? root.settings.lockShowDate : true
+    readonly property bool showUser: root.settings ? root.settings.lockShowUser : true
+    readonly property bool showHint: root.settings ? root.settings.lockShowHint : true
+    readonly property int hideTimeout: root.settings ? root.settings.lockHideTimeout : 4000
+    readonly property string dateText: {
+        const format = root.settings ? root.settings.lockDateFormat : "long";
+        if (format === "short")
+            return Qt.formatDate(root.clock, "ddd").toUpperCase() + "  •  " + Qt.formatDate(root.clock, "dd MMM").toUpperCase();
+        if (format === "iso")
+            return Qt.formatDate(root.clock, "yyyy-MM-dd");
+        return Qt.formatDate(root.clock, "dddd").toUpperCase() + "  •  " + Qt.formatDate(root.clock, "dd MMM").toUpperCase();
+    }
+    readonly property string hintTextValue: root.settings ? (root.settings.lockHintText || "PRESS ANY KEY TO UNLOCK") : "PRESS ANY KEY TO UNLOCK"
+    readonly property string passwordPlaceholder: root.settings ? (root.settings.lockPasswordPlaceholder || "Password...") : "Password..."
 
     // 🎬 Animation State Management
     property bool animateIn: false
@@ -36,7 +51,11 @@ Rectangle {
     Component.onCompleted: animInitTimer.start()
 
     // Theme / Colors
-    ThemeEngine { id: theme }
+    ThemeEngine {
+        id: theme
+        accentOverride: root.settings ? root.settings.themeAccent : ""
+        fontFamily: root.settings ? root.settings.themeFontFamily : "JetBrains Mono"
+    }
 
     readonly property color foreColor: theme.on_surface
     readonly property color failColor: theme.error
@@ -54,8 +73,11 @@ Rectangle {
     property bool authenticating: field.shown || passwordBox.text.length > 0 || root.context.showFailure
 
     // ----- Clock Logic -----
-    readonly property string hours: String(root.clock.getHours()).padStart(2, "0")
+    readonly property int hour24: root.clock.getHours()
+    readonly property int hour12: root.hour24 % 12 === 0 ? 12 : root.hour24 % 12
+    readonly property string hours: String(root.use12h ? root.hour12 : root.hour24).padStart(2, "0")
     readonly property string minutes: String(root.clock.getMinutes()).padStart(2, "0")
+    readonly property string period: root.hour24 >= 12 ? "PM" : "AM"
 
     // ---------- BACKGROUND LAYER 1: Crisp Image ----------
     Item {
@@ -64,15 +86,13 @@ Rectangle {
         Image {
             id: wallpaper
             anchors.fill: parent
-            source: root.useCapturedDesktop && root.screenshotPath
-            ? root.screenshotPath
-            : (theme.currentWallpaper ? theme.currentWallpaper : "")
+            source: root.useCapturedDesktop && root.screenshotPath ? root.screenshotPath : (theme.currentWallpaper ? theme.currentWallpaper : "")
             fillMode: Image.PreserveAspectCrop
             cache: false
 
             onStatusChanged: {
                 if (root.useCapturedDesktop && root.screenshotPath && status === Image.Error) {
-                    wallpaper.source = theme.currentWallpaper ? theme.currentWallpaper : ""
+                    wallpaper.source = theme.currentWallpaper ? theme.currentWallpaper : "";
                 }
             }
         }
@@ -121,10 +141,10 @@ Rectangle {
     Item {
         focus: true
         anchors.fill: parent
-        Keys.onPressed: (event) => {
+        Keys.onPressed: event => {
             if (!field.shown) {
-                field.shown = true
-                passwordBox.forceActiveFocus()
+                field.shown = true;
+                passwordBox.forceActiveFocus();
             }
         }
     }
@@ -166,7 +186,7 @@ Rectangle {
                 Text {
                     text: root.hours
                     color: root.foreColor
-                    font.family: "JetBrainsMono"
+                    font.family: theme.fontFamily
                     font.pixelSize: 96
                     font.weight: Font.Bold
                     renderType: Text.NativeRendering
@@ -175,7 +195,7 @@ Rectangle {
                 Text {
                     text: ":"
                     color: Qt.alpha(root.foreColor, 0.6)
-                    font.family: "JetBrainsMono"
+                    font.family: theme.fontFamily
                     font.pixelSize: 90
                     font.weight: Font.Light
                     renderType: Text.NativeRendering
@@ -184,18 +204,31 @@ Rectangle {
                 Text {
                     text: root.minutes
                     color: root.foreColor
-                    font.family: "JetBrainsMono"
+                    font.family: theme.fontFamily
                     font.pixelSize: 96
                     font.weight: Font.Bold
                     renderType: Text.NativeRendering
+                }
+
+                Text {
+                    visible: root.use12h
+                    text: root.period
+                    color: Qt.alpha(root.foreColor, 0.7)
+                    font.family: theme.fontFamily
+                    font.pixelSize: 18
+                    font.weight: Font.DemiBold
+                    Layout.alignment: Qt.AlignBottom
+                    Layout.bottomMargin: 18
+                    Layout.leftMargin: 4
                 }
             }
 
             Text {
                 Layout.alignment: Qt.AlignHCenter
-                text: Qt.formatDate(root.clock, "dddd").toUpperCase() + "  •  " + Qt.formatDate(root.clock, "dd MMM").toUpperCase()
+                visible: root.showDate
+                text: root.dateText
                 color: Qt.alpha(root.foreColor, 0.7)
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: theme.fontFamily
                 font.pixelSize: 14
                 font.weight: Font.DemiBold
                 font.letterSpacing: 2
@@ -212,9 +245,10 @@ Rectangle {
             Text {
                 id: hintText
                 anchors.centerIn: parent
-                text: "PRESS ANY KEY TO UNLOCK"
+                visible: root.showHint || root.authenticating
+                text: root.hintTextValue
                 color: Qt.alpha(root.foreColor, 0.4)
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: theme.fontFamily
                 font.pixelSize: 12
                 font.letterSpacing: 3
                 font.bold: true
@@ -223,8 +257,18 @@ Rectangle {
                 scale: root.authenticating ? 0.92 : 1
                 transformOrigin: Item.Center
 
-                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 220
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: 220
+                        easing.type: Easing.OutCubic
+                    }
+                }
             }
 
             // Auth State Container (Username ON TOP of Input Box)
@@ -236,25 +280,36 @@ Rectangle {
                 scale: root.authenticating ? 1 : 0.94
                 transformOrigin: Item.Center
 
-                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 220
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: 250
+                        easing.type: Easing.OutBack
+                    }
+                }
 
                 // Username Display
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
+                    visible: root.showUser
                     spacing: 8
 
                     Text {
                         text: "󰀉"
                         color: root.foreColor
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: "JetBrains Mono Nerd Font"
                         font.pixelSize: 16
                     }
 
                     Text {
                         text: root.userName || "User"
                         color: root.foreColor
-                        font.family: "JetBrainsMono"
+                        font.family: theme.fontFamily
                         font.pixelSize: 15
                         font.weight: Font.Medium
                     }
@@ -269,22 +324,29 @@ Rectangle {
                     width: 260 // 🔥 FIX: Locked to 260px. No more ball shape.
                     height: 44
                     radius: 22
-                    color: Qt.alpha("black", 0.5)
-                    border.color: root.context.showFailure
-                    ? root.failColor
-                    : (passwordBox.activeFocus ? Qt.alpha(root.foreColor, 0.5) : Qt.alpha(root.foreColor, 0.15))
-                    border.width: 0
+                    color: Qt.alpha(theme.background, 0.55)
+                    border.color: root.context.showFailure ? root.failColor : (passwordBox.activeFocus ? Qt.alpha(root.foreColor, 0.5) : Qt.alpha(root.foreColor, 0.18))
+                    border.width: root.context.showFailure ? 2 : 1
                     clip: true
 
-                    Behavior on border.color { ColorAnimation { duration: 150 } }
+                    Behavior on border.color {
+                        ColorAnimation {
+                            duration: 150
+                        }
+                    }
+                    Behavior on border.width {
+                        NumberAnimation {
+                            duration: 150
+                        }
+                    }
 
                     Timer {
                         id: hideTimer
-                        interval: 4000
+                        interval: root.hideTimeout
                         repeat: false
                         onTriggered: {
                             if (passwordBox.text.length === 0 && !root.context.showFailure) {
-                                field.shown = false
+                                field.shown = false;
                             }
                         }
                     }
@@ -302,7 +364,7 @@ Rectangle {
                         echoMode: TextInput.Password
                         inputMethodHints: Qt.ImhSensitiveData
 
-                        font.family: "JetBrainsMono"
+                        font.family: theme.fontFamily
                         font.pixelSize: 14
                         font.letterSpacing: 4
                         // 🔒 Hide typed dots while checking
@@ -312,22 +374,22 @@ Rectangle {
                         horizontalAlignment: Text.AlignHCenter
 
                         onTextChanged: {
-                            root.context.currentText = passwordBox.text
-                            field.shown = true
-                            hideTimer.restart()
+                            root.context.currentText = passwordBox.text;
+                            field.shown = true;
+                            hideTimer.restart();
                         }
 
                         // 🔒 Instantly ask system to unlock
                         onAccepted: {
                             if (passwordBox.text.length > 0) {
-                                root.context.tryUnlock()
+                                root.context.tryUnlock();
                             }
                         }
 
                         Connections {
                             target: root.context
                             function onCurrentTextChanged() {
-                                passwordBox.text = root.context.currentText
+                                passwordBox.text = root.context.currentText;
                             }
                         }
                     }
@@ -339,11 +401,11 @@ Rectangle {
 
                         Text {
                             anchors.centerIn: parent
-                            text: "Password..."
+                            text: root.passwordPlaceholder
                             // 🔒 Hidden when checking hash
                             visible: !root.context.showFailure && !root.context.unlockInProgress && passwordBox.text.length === 0
                             color: Qt.alpha(root.foreColor, 0.35)
-                            font.family: "JetBrainsMono"
+                            font.family: theme.fontFamily
                             font.pixelSize: 13
                             font.italic: true
                         }
@@ -354,7 +416,7 @@ Rectangle {
                             // 🔒 Shown only when checking hash
                             visible: root.context.unlockInProgress
                             color: root.foreColor
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: theme.fontFamily
                             font.pixelSize: 16
                         }
 
@@ -363,7 +425,7 @@ Rectangle {
                             text: "Incorrect password"
                             visible: root.context.showFailure
                             color: root.failColor
-                            font.family: "JetBrainsMono"
+                            font.family: theme.fontFamily
                             font.pixelSize: 13
                             font.bold: true
                         }
@@ -384,7 +446,7 @@ Rectangle {
     //     }
     //     text: root.songText
     //     color: Qt.alpha(root.foreColor, 0.8)
-    //     font.family: "JetBrainsMono"
+    //     font.family: theme.fontFamily
     //     font.pixelSize: 14
     //     font.italic: true
     //     horizontalAlignment: Text.AlignRight

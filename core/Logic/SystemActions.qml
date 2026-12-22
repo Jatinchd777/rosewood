@@ -19,4 +19,12 @@ QtObject {
     function lock(): void {
         Quickshell.execDetached(["bash","-c", "~/.config/quickshell/lockscreen/lock.sh"])
     }
+
+    function hibernate(): void {
+        Quickshell.execDetached(["systemctl", "hibernate"])
+    }
+
+    function logout(): void {
+        Quickshell.execDetached(["hyprctl", "dispatch", "exit"])
+    }
 }

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 
@@ -6,6 +7,7 @@ Row {
     id: root
 
     property color accent: theme.primary
+    property var settings
 
     width: parent ? parent.width : 0
     anchors.centerIn: parent
@@ -23,7 +25,7 @@ Row {
 
     onVolumeChanged: {
         if (bootGuard && sink && !muted && !trackMouse.pressed)
-            soundTimer.restart()
+            soundTimer.restart();
     }
 
     // Debounce the feedback sound: dragging the slider changes volume many
@@ -32,7 +34,10 @@ Row {
         id: soundTimer
         interval: 160
         repeat: false
-        onTriggered: soundProc.startDetached()
+        onTriggered: {
+            if (!root.settings || root.settings.controlsVolumeSound)
+                soundProc.startDetached();
+        }
     }
 
     Timer {
@@ -45,7 +50,10 @@ Row {
 
     Process {
         id: soundProc
-        command: ["sh", "-c", "$HOME/.config/hypr/scripts/Sounds.sh --volume"]
+        command: {
+            const script = root.settings ? root.settings.resolvePath(root.settings.controlsVolumeSoundScript) : (Quickshell.env("HOME") || "") + "/.config/hypr/scripts/Sounds.sh";
+            return ["bash", "-c", "\"$1\" --volume", "_", script];
+        }
     }
 
     Text {
@@ -57,17 +65,12 @@ Row {
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter
 
-        font.family: "JetBrainsMono Nerd Font"
+        font.family: "JetBrains Mono Nerd Font"
         font.pixelSize: 20
 
         color: root.muted ? theme.error : theme.on_background
 
-        text:
-        root.muted ? "󰝟" :
-        root.volume < 0.01 ? "󰕿" :
-        root.volume < 0.33 ? "󰕿" :
-        root.volume < 0.66 ? "󰖀" :
-        "󰕾"
+        text: root.muted ? "󰝟" : root.volume < 0.01 ? "󰕿" : root.volume < 0.33 ? "󰕿" : root.volume < 0.66 ? "󰖀" : "󰕾"
     }
 
     Rectangle {
@@ -106,13 +109,14 @@ Row {
             preventStealing: true
 
             function updateVolume(mouse) {
-                if (!root.sink?.audio) return
-                let pct = Math.max(0.0, Math.min(1.0, mouse.x / width))
-                root.sink.audio.volume = pct
+                if (!root.sink?.audio)
+                    return;
+                let pct = Math.max(0.0, Math.min(1.0, mouse.x / width));
+                root.sink.audio.volume = pct;
             }
 
-            onClicked: (mouse) => updateVolume(mouse)
-            onPositionChanged: (mouse) => updateVolume(mouse)
+            onClicked: mouse => updateVolume(mouse)
+            onPositionChanged: mouse => updateVolume(mouse)
         }
     }
 
@@ -124,13 +128,11 @@ Row {
 
         verticalAlignment: Text.AlignVCenter
 
-        font.family: "JetBrainsMono Nerd Font"
+        font.family: theme.fontFamily
         font.pixelSize: 14
 
-        color: theme.on_background
+        color: root.muted ? theme.error : theme.on_background
 
-        text: root.muted
-        ? "muted"
-        : Math.round(root.volume * 100) + "%"
+        text: root.muted ? "muted" : Math.round(root.volume * 100) + "%"
     }
 }

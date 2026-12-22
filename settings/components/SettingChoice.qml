@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-Rectangle {
+Item {
     id: root
 
     property var theme
@@ -11,15 +11,23 @@ Rectangle {
     property var options: []
     property var values: []
     property var currentValue
+    property bool divider: true
 
     signal selected(var value)
 
     width: parent ? parent.width : 0
-    height: layout.implicitHeight + 30
-    radius: 10
-    color: Qt.alpha(root.theme.surface, 0.4)
-    border.width: 1
-    border.color: Qt.alpha(root.theme.surface_variant, 0.35)
+    height: layout.implicitHeight + 24
+
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.leftMargin: 14
+        anchors.rightMargin: 14
+        height: 1
+        color: Qt.alpha(root.theme.surface_variant, 0.25)
+        visible: root.divider
+    }
 
     RowLayout {
         id: layout
@@ -27,11 +35,10 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.leftMargin: 15
-        anchors.rightMargin: 15
-        anchors.topMargin: 15
-        height: implicitHeight
-        spacing: 16
+        anchors.leftMargin: 14
+        anchors.rightMargin: 14
+        anchors.topMargin: 12
+        spacing: 14
 
         ColumnLayout {
             Layout.fillWidth: true
@@ -41,9 +48,10 @@ Rectangle {
                 Layout.fillWidth: true
                 text: root.title
                 color: root.theme.on_background
-                font.family: "JetBrains Mono"
+                font.family: root.theme.fontFamily
                 font.pixelSize: 13
                 font.weight: Font.DemiBold
+                elide: Text.ElideRight
             }
 
             Text {
@@ -51,64 +59,71 @@ Rectangle {
                 visible: text !== ""
                 text: root.description
                 color: root.theme.on_surface_variant
-                font.family: "JetBrains Mono"
+                font.family: root.theme.fontFamily
                 font.pixelSize: 11
-                lineHeight: 1.2
+                lineHeight: 1.25
                 wrapMode: Text.WordWrap
             }
         }
 
-        Row {
-            spacing: 4
+        Rectangle {
+            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: optionRow.implicitWidth + 6
+            implicitHeight: 32
+            radius: 9
+            color: Qt.alpha(root.theme.background, 0.42)
+            border.width: 1
+            border.color: Qt.alpha(root.theme.surface_variant, 0.45)
 
-            Repeater {
-                model: root.options.length
+            Row {
+                id: optionRow
 
-                Rectangle {
-                    id: option
+                anchors.centerIn: parent
+                spacing: 2
 
-                    required property int index
+                Repeater {
+                    model: root.options.length
 
-                    readonly property bool isCurrent: root.values[index] === root.currentValue
+                    Rectangle {
+                        id: option
 
-                    width: optionLabel.implicitWidth + 22
-                    height: 28
-                    radius: 7
-                    color: option.isCurrent
-                        ? root.theme.primary
-                        : (optionHover.hovered ? Qt.alpha(root.theme.primary, 0.12) : Qt.alpha(root.theme.background, 0.25))
-                    border.width: 1
-                    border.color: option.isCurrent
-                        ? root.theme.primary
-                        : (optionHover.hovered ? Qt.alpha(root.theme.primary, 0.35) : Qt.alpha(root.theme.surface_variant, 0.35))
+                        required property int index
 
-                    Behavior on color {
-                        ColorAnimation { duration: 120 }
-                    }
+                        readonly property bool isCurrent: root.values[index] === root.currentValue
 
-                    Behavior on border.color {
-                        ColorAnimation { duration: 120 }
-                    }
+                        width: optionLabel.implicitWidth + 20
+                        height: 26
+                        radius: 7
+                        color: option.isCurrent ? root.theme.primary : (optionHover.hovered ? Qt.alpha(root.theme.primary, 0.12) : "transparent")
+                        border.width: 1
+                        border.color: option.isCurrent ? root.theme.primary : "transparent"
 
-                    Text {
-                        id: optionLabel
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 120
+                            }
+                        }
 
-                        anchors.centerIn: parent
-                        text: root.options[option.index]
-                        color: option.isCurrent ? root.theme.on_primary : root.theme.on_surface_variant
-                        font.family: "JetBrains Mono"
-                        font.pixelSize: 11
-                        font.weight: option.isCurrent ? Font.DemiBold : Font.Normal
-                    }
+                        Text {
+                            id: optionLabel
 
-                    HoverHandler {
-                        id: optionHover
-                    }
+                            anchors.centerIn: parent
+                            text: root.options[option.index]
+                            color: option.isCurrent ? root.theme.on_primary : root.theme.on_surface_variant
+                            font.family: root.theme.fontFamily
+                            font.pixelSize: 11
+                            font.weight: option.isCurrent ? Font.DemiBold : Font.Normal
+                        }
 
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.selected(root.values[option.index])
+                        HoverHandler {
+                            id: optionHover
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.selected(root.values[option.index])
+                        }
                     }
                 }
             }

@@ -59,7 +59,7 @@ Row {
     Text {
         text: root.batteryIcon()
 
-        font.family: "JetBrains Mono Nerd Font Propo"
+        font.family: "JetBrains Mono Nerd Font"
         font.bold: true
         font.pixelSize: 16
 
@@ -69,7 +69,7 @@ Row {
     Text {
         text: percentage == 100 ? "Full" : available ? percentage + "%" : "--%"
 
-        font.family: "JetBrains Mono"
+        font.family: theme.fontFamily
         font.pixelSize: 13
         font.bold: true
 

@@ -27,6 +27,8 @@ Item {
             return "ddd, d MMM"
         if (format === "iso")
             return "yyyy-MM-dd"
+        if (format === "custom")
+            return (settings.customDateFormat || "").trim() || "yyyy-MM-dd"
         return "dddd, d MMMM"
     }
 
@@ -60,7 +62,9 @@ Item {
 
     CpuWidget {
         accent: clockSlide.accent
-        active: clockSlide.isActive
+        active: clockSlide.isActive && (clockSlide.settings ? clockSlide.settings.showCpu : true)
+        visible: clockSlide.settings ? clockSlide.settings.showCpu : true
+        intervalSeconds: clockSlide.settings ? clockSlide.settings.cpuInterval : 1
 
         anchors.left: parent.left
         anchors.leftMargin: 55
@@ -79,7 +83,9 @@ Item {
 
     RamWidget {
         accent: clockSlide.accent
-        active: clockSlide.isActive
+        active: clockSlide.isActive && (clockSlide.settings ? clockSlide.settings.showRam : true)
+        visible: clockSlide.settings ? clockSlide.settings.showRam : true
+        intervalSeconds: clockSlide.settings ? clockSlide.settings.ramInterval : 3
 
         anchors.right: layoutAnchor.left
         anchors.rightMargin: 157
@@ -90,7 +96,10 @@ Item {
 
     PingWidget {
         accent: clockSlide.accent
-        active: clockSlide.isActive
+        active: clockSlide.isActive && (clockSlide.settings ? clockSlide.settings.showPing : true)
+        visible: clockSlide.settings ? clockSlide.settings.showPing : true
+        target: clockSlide.settings ? clockSlide.settings.pingTarget : "1.1.1.1"
+        intervalSeconds: clockSlide.settings ? clockSlide.settings.pingInterval : 5
 
         anchors.left: layoutAnchor.right
         anchors.leftMargin: 170
@@ -114,7 +123,7 @@ Item {
                 : (clockSlide.showSeconds ? "hh:mm:ss AP" : "hh:mm AP"))
 
             color: clockSlide.accent
-            font.family: "JetBrains Mono"
+            font.family: theme.fontFamily
             font.pixelSize: 30
             font.bold: true
 
@@ -126,7 +135,7 @@ Item {
             text: Qt.formatDateTime(clock.date, clockSlide.datePattern)
 
             color: theme.on_surface_variant
-            font.family: "JetBrains Mono"
+            font.family: theme.fontFamily
             font.pixelSize: 14
             font.weight: Font.Medium
 
@@ -164,6 +173,7 @@ Item {
         anchors.bottomMargin: 30
 
         BatteryWidget {
+            visible: clockSlide.settings ? clockSlide.settings.showBattery : true
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -174,6 +184,7 @@ Item {
         }
 
         WifiWidget {
+            visible: clockSlide.settings ? clockSlide.settings.showWifi : true
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -181,6 +192,7 @@ Item {
 
     UserWidget {
         accent: clockSlide.accent
+        visible: clockSlide.settings ? clockSlide.settings.showUser : true
 
         anchors.top: parent.top
         anchors.left: parent.left
@@ -189,6 +201,7 @@ Item {
 
     HostWidget {
         accent: clockSlide.accent
+        visible: clockSlide.settings ? clockSlide.settings.showHost : true
 
         anchors.top: parent.top
         anchors.right: parent.right

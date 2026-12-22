@@ -12,7 +12,14 @@ Row {
     property color textColor: theme.on_background
     property var settings
 
-    readonly property string timeFormat: root.settings && root.settings.clockFormat === "24h" ? "HH:mm" : "hh:mm AP"
+    readonly property bool showSeconds: root.settings ? root.settings.barShowSeconds : false
+
+    readonly property string timeFormat: {
+        const base = root.settings && root.settings.clockFormat === "24h" ? "HH:mm" : "hh:mm AP"
+        if (!root.showSeconds)
+            return base
+        return root.settings && root.settings.clockFormat === "24h" ? "HH:mm:ss" : "hh:mm:ss AP"
+    }
 
     property string statusIcon: {
         const hour = clock.date.getHours()
@@ -41,7 +48,7 @@ Row {
         color: root.textColor
 
         y: 3
-        font.family: "JetBrains Mono Nerd Font"
+        font.family: theme.fontFamily
         font.pixelSize: 11
         font.weight: Font.Medium
     }
@@ -54,6 +61,6 @@ Row {
 
     SystemClock {
         id: clock
-        precision: SystemClock.Minutes
+        precision: root.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 }

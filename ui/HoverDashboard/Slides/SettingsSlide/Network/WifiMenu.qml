@@ -8,52 +8,55 @@ Item {
     id: root
     anchors.fill: parent
 
-    signal requestClose()
+    signal requestClose
 
     property color accent: theme.primary
-    property color cardColor: Qt.alpha(theme.surface, 0.4)
-    property color borderColor: Qt.alpha(theme.surface_variant, 0.4)
+    property color cardColor: Qt.alpha(theme.surface_container, 0.5)
+    property color borderColor: Qt.alpha(theme.surface_variant, 0.45)
     property color textMuted: theme.on_surface_variant
 
     function handleNetworkClick(network) {
         if (!network)
-        return
-
+            return;
         if (typeof network.connect === "function") {
             if (network.connected)
-            network.disconnect()
+                network.disconnect();
             else
-            network.connect()
+                network.connect();
         } else {
-            console.log("Network object has no connect()")
+            console.log("Network object has no connect()");
         }
     }
 
     QtObject {
         id: backend
 
-        property var wifiDevice: Networking.devices.values.find(
-            d => d.type === DeviceType.Wifi
-        )
+        property var wifiDevice: Networking.devices.values.find(d => d.type === DeviceType.Wifi)
 
         property var networkList: wifiDevice ? wifiDevice.networks.values : []
 
         function icon(signal) {
-            let s = signal <= 1 ? signal * 100 : signal
+            let s = signal <= 1 ? signal * 100 : signal;
 
-            if (s >= 75) return "󰤨"
-            if (s >= 50) return "󰤥"
-            if (s >= 25) return "󰤢"
-            return "󰤟"
+            if (s >= 75)
+                return "󰤨";
+            if (s >= 50)
+                return "󰤥";
+            if (s >= 25)
+                return "󰤢";
+            return "󰤟";
         }
 
         function signalName(signal) {
-            let s = signal <= 1 ? signal * 100 : signal
+            let s = signal <= 1 ? signal * 100 : signal;
 
-            if (s >= 75) return "Excellent Signal"
-            if (s >= 50) return "Good Signal"
-            if (s >= 25) return "Fair Signal"
-            return "Weak Signal"
+            if (s >= 75)
+                return "Excellent Signal";
+            if (s >= 50)
+                return "Good Signal";
+            if (s >= 25)
+                return "Fair Signal";
+            return "Weak Signal";
         }
     }
 
@@ -70,14 +73,52 @@ Item {
                 Layout.fillWidth: true
             }
 
-            Text {
-                text: "󰁍 Back"
-                font.family: "JetBrains Mono Nerd Font"
-                font.pixelSize: 12
-                color: theme.on_surface
+            Rectangle {
+                Layout.preferredWidth: backContent.implicitWidth + 20
+                Layout.preferredHeight: 28
+                radius: height / 2
+                color: backMouse.containsMouse ? Qt.alpha(theme.surface_variant, 0.4) : "transparent"
+                border.width: 1
+                border.color: backMouse.containsMouse ? Qt.alpha(theme.surface_variant, 0.6) : "transparent"
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 140
+                    }
+                }
+
+                Behavior on border.color {
+                    ColorAnimation {
+                        duration: 140
+                    }
+                }
+
+                Row {
+                    id: backContent
+                    anchors.centerIn: parent
+                    spacing: 6
+
+                    Text {
+                        text: "󰁍"
+                        font.family: "JetBrains Mono Nerd Font"
+                        font.pixelSize: 12
+                        color: backMouse.containsMouse ? theme.primary : theme.on_surface_variant
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    Text {
+                        text: "Back"
+                        font.family: theme.fontFamily
+                        font.pixelSize: 12
+                        color: theme.on_surface
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
 
                 MouseArea {
+                    id: backMouse
                     anchors.fill: parent
+                    hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.requestClose()
                 }
@@ -94,36 +135,51 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
 
-                width: 90
-                height: 20
-                radius: 17
+                width: 112
+                height: 28
+                radius: height / 2
 
-                color: "transparent"
+                color: refreshMouse.containsMouse ? Qt.alpha(theme.surface_variant, 0.4) : Qt.alpha(theme.surface_container, 0.5)
+                border.width: 1
+                border.color: refreshMouse.containsMouse ? Qt.alpha(accent, 0.45) : Qt.alpha(theme.surface_variant, 0.45)
+                scale: refreshMouse.pressed ? 0.97 : 1.0
 
                 Behavior on color {
-                    ColorAnimation { duration: 150 }
+                    ColorAnimation {
+                        duration: 140
+                    }
+                }
+
+                Behavior on border.color {
+                    ColorAnimation {
+                        duration: 140
+                    }
+                }
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: 90
+                        easing.type: Easing.OutCubic
+                    }
                 }
 
                 MouseArea {
+                    id: refreshMouse
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
 
                     onClicked: {
-                        if (backend.wifiDevice &&
-                            typeof backend.wifiDevice.scan === "function") {
+                        if (backend.wifiDevice && typeof backend.wifiDevice.scan === "function") {
+                            console.log("Refreshing Wi-Fi scan...");
+                            backend.wifiDevice.scan();
+                        } else if (backend.wifiDevice && "scannerEnabled" in backend.wifiDevice) {
+                            backend.wifiDevice.scannerEnabled = false;
+                            backend.wifiDevice.scannerEnabled = true;
 
-                            console.log("Refreshing Wi-Fi scan...")
-                            backend.wifiDevice.scan()
-                        } else if (backend.wifiDevice &&
-                            "scannerEnabled" in backend.wifiDevice) {
-
-                            backend.wifiDevice.scannerEnabled = false
-                            backend.wifiDevice.scannerEnabled = true
-
-                            console.log("Restarted Wi-Fi scanner.")
+                            console.log("Restarted Wi-Fi scanner.");
                         } else {
-                            console.log("Wi-Fi refresh unsupported.")
+                            console.log("Wi-Fi refresh unsupported.");
                         }
                     }
                 }
@@ -141,7 +197,7 @@ Item {
 
                     Text {
                         text: "Refresh"
-                        font.family: "JetBrains Mono"
+                        font.family: theme.fontFamily
                         font.pixelSize: 11
                         color: theme.on_surface
                         font.bold: true
@@ -159,21 +215,22 @@ Item {
                     text: "󰤭"
                     font.family: "JetBrains Mono Nerd Font"
                     font.pixelSize: 34
-                    color: theme.error
+                    color: Networking.wifiEnabled ? Qt.alpha(theme.on_surface_variant, 0.5) : theme.error
                     Layout.alignment: Qt.AlignCenter
                 }
 
                 Text {
-                    text: "No Wi-Fi Networks"
-                    font.family: "JetBrains Mono"
+                    text: Networking.wifiEnabled ? "No Wi-Fi Networks" : "Wi-Fi Disabled"
+                    font.family: theme.fontFamily
                     font.pixelSize: 12
-                    color: theme.on_surface_variant
+                    font.weight: Font.DemiBold
+                    color: theme.on_surface
                     Layout.alignment: Qt.AlignCenter
                 }
 
                 Text {
-                    text: "Enable Wi-Fi or scan again."
-                    font.family: "JetBrains Mono"
+                    text: Networking.wifiEnabled ? "No networks in range. Try refreshing." : "Enable Wi-Fi to scan for networks."
+                    font.family: theme.fontFamily
                     font.pixelSize: 11
                     color: theme.on_surface_variant
                     Layout.alignment: Qt.AlignCenter
@@ -195,22 +252,26 @@ Item {
                     id: card
 
                     width: list.width
-                    radius: 6
+                    radius: 10
 
                     property bool expanded: false
 
                     height: expanded ? cardColumn.implicitHeight + 18 : 54
 
-                    color: root.cardColor
+                    color: cardMouse.containsMouse && !card.expanded ? Qt.alpha(theme.surface_variant, 0.35) : root.cardColor
                     border.width: 1
-                    border.color: expanded
-                    ? accent
-                    : (modelData.connected ? accent : root.borderColor)
+                    border.color: expanded || modelData.connected ? accent : (cardMouse.containsMouse ? Qt.alpha(accent, 0.35) : root.borderColor)
 
                     Behavior on height {
                         NumberAnimation {
                             duration: 250
                             easing.type: Easing.OutQuint
+                        }
+                    }
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 140
                         }
                     }
 
@@ -221,16 +282,17 @@ Item {
                     }
 
                     MouseArea {
+                        id: cardMouse
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
 
                         onClicked: {
-                            card.expanded = !card.expanded
+                            card.expanded = !card.expanded;
                         }
 
                         onDoubleClicked: {
-                            root.handleNetworkClick(modelData)
+                            root.handleNetworkClick(modelData);
                         }
                     }
 
@@ -254,7 +316,7 @@ Item {
                             radius: 2
                             Layout.alignment: Qt.AlignTop
                             //Layout.fillHeight: true
-                            color: modelData.connected ? accent : theme.on_primary
+                            color: modelData.connected ? accent : theme.surface_variant
                         }
 
                         ColumnLayout {
@@ -274,7 +336,7 @@ Item {
                                 Text {
                                     Layout.fillWidth: true
                                     text: modelData.name || "Hidden Network"
-                                    font.family: "JetBrains Mono"
+                                    font.family: theme.fontFamily
                                     font.pixelSize: 13
                                     font.bold: true
                                     color: theme.on_surface
@@ -298,7 +360,7 @@ Item {
 
                             Text {
                                 text: backend.signalName(modelData.signalStrength)
-                                font.family: "JetBrains Mono"
+                                font.family: theme.fontFamily
                                 font.pixelSize: 11
                                 color: theme.on_surface_variant
                             }
@@ -324,17 +386,14 @@ Item {
                                     Text {
                                         text: "Connected: " + (modelData.connected ? "Yes" : "No")
                                         color: theme.on_surface_variant
-                                        font.family: "JetBrains Mono"
+                                        font.family: theme.fontFamily
                                         font.pixelSize: 11
                                     }
 
                                     Text {
-                                        text: "Strength: " +
-                                        Math.round((modelData.signalStrength <= 1
-                                                ? modelData.signalStrength * 100
-                                                : modelData.signalStrength)) + "%"
+                                        text: "Strength: " + Math.round((modelData.signalStrength <= 1 ? modelData.signalStrength * 100 : modelData.signalStrength)) + "%"
                                         color: theme.on_surface_variant
-                                        font.family: "JetBrains Mono"
+                                        font.family: theme.fontFamily
                                         font.pixelSize: 11
                                     }
 
@@ -342,40 +401,53 @@ Item {
                                         visible: modelData.secure !== undefined
                                         text: "Security: " + (modelData.secure ? "Secured" : "Open")
                                         color: theme.on_surface_variant
-                                        font.family: "JetBrains Mono"
+                                        font.family: theme.fontFamily
                                         font.pixelSize: 11
                                     }
 
                                     Rectangle {
                                         Layout.topMargin: 4
                                         width: 120
-                                        height: 30
-                                        radius: 5
+                                        height: 32
+                                        radius: 8
 
-                                        color: modelData.connected
-                                        ? theme.primary_container
-                                        : accent
+                                        color: modelData.connected ? (actionMouse.containsMouse ? Qt.alpha(theme.error, 0.28) : Qt.alpha(theme.error, 0.16)) : (actionMouse.containsMouse ? Qt.lighter(accent, 1.12) : accent)
+                                        border.width: 1
+                                        border.color: modelData.connected ? Qt.alpha(theme.error, 0.35) : "transparent"
+                                        scale: actionMouse.pressed ? 0.97 : 1.0
+
+                                        Behavior on color {
+                                            ColorAnimation {
+                                                duration: 140
+                                            }
+                                        }
+
+                                        Behavior on scale {
+                                            NumberAnimation {
+                                                duration: 90
+                                                easing.type: Easing.OutCubic
+                                            }
+                                        }
 
                                         MouseArea {
+                                            id: actionMouse
                                             anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
 
                                             onClicked: {
-                                                root.handleNetworkClick(modelData)
-                                                mouse.accepted = true
+                                                root.handleNetworkClick(modelData);
+                                                mouse.accepted = true;
                                             }
                                         }
 
                                         Text {
                                             anchors.centerIn: parent
-                                            text: modelData.connected
-                                            ? "Disconnect"
-                                            : "Connect"
+                                            text: modelData.connected ? "Disconnect" : "Connect"
 
-                                            color: modelData.connected
-                                            ? theme.on_primary_container
-                                            : theme.on_primary
+                                            color: modelData.connected ? theme.error : theme.on_primary
 
-                                            font.family: "JetBrains Mono"
+                                            font.family: theme.fontFamily
                                             font.pixelSize: 11
                                             font.bold: true
                                         }

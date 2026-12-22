@@ -8,6 +8,7 @@ Item {
     property int iconSize: 14
     property int textSize: 13
     property bool active: true
+    property int intervalSeconds: 3
 
     property real usedGb: 0
 
@@ -43,7 +44,7 @@ Item {
     }
 
     Timer {
-        interval: 3000
+        interval: Math.max(1, root.intervalSeconds) * 1000
         running: root.active
         repeat: true
         onTriggered: memFile.reload()
@@ -61,7 +62,7 @@ Item {
         Text {
             text: "󰍛"
             color: root.accent
-            font.family: "JetBrains Mono Nerd Font Propo"
+            font.family: "JetBrains Mono Nerd Font"
             font.pixelSize: root.iconSize
 
             anchors.verticalCenter: parent.verticalCenter
@@ -70,7 +71,7 @@ Item {
         Text {
             text: root.usedGb.toFixed(1) + "gb"
             color: theme.on_surface_variant
-            font.family: "JetBrains Mono"
+            font.family: theme.fontFamily
             font.pixelSize: root.textSize
             font.bold: true
 

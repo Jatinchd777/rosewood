@@ -18,7 +18,7 @@ Item {
             text: Quickshell.env("USER")
 
             color: theme.on_surface_variant
-            font.family: "JetBrains Mono"
+            font.family: theme.fontFamily
             font.pixelSize: 14
             font.bold: true
         }

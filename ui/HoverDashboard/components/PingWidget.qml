@@ -9,6 +9,8 @@ Item {
     property int iconSize: 14
     property int textSize: 13
     property bool active: true
+    property string target: "1.1.1.1"
+    property int intervalSeconds: 5
 
     implicitWidth: pingDisplay.implicitWidth
     implicitHeight: pingDisplay.implicitHeight
@@ -18,13 +20,20 @@ Item {
             fetchPing.running = true
     }
 
+    onTargetChanged: {
+        if (root.active)
+            root.refresh()
+    }
+
     Process {
         id: fetchPing
 
         command: [
             "bash",
             "-c",
-            "ping -c1 -W1 1.1.1.1 | awk -F'time=' '/time=/{print int($2) \"ms\"}'"
+            "ping -c1 -W1 \"$1\" | awk -F'time=' '/time=/{print int($2) \"ms\"}'",
+            "_",
+            root.target
         ]
 
         stdout: StdioCollector {
@@ -33,7 +42,7 @@ Item {
     }
 
     Timer {
-        interval: 5000
+        interval: Math.max(1, root.intervalSeconds) * 1000
         running: root.active
         repeat: true
         onTriggered: root.refresh()
@@ -56,7 +65,7 @@ Item {
         Text {
             text: "󰓅"
             color: root.accent
-            font.family: "JetBrains Mono Nerd Font Propo"
+            font.family: "JetBrains Mono Nerd Font"
             font.pixelSize: root.iconSize
 
             anchors.verticalCenter: parent.verticalCenter
@@ -65,7 +74,7 @@ Item {
         Text {
             text: pingCollector.text.trim() || "--ms"
             color: theme.on_surface_variant
-            font.family: "JetBrains Mono"
+            font.family: theme.fontFamily
             font.pixelSize: root.textSize
             font.bold: true
 

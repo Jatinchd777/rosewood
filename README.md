@@ -55,32 +55,34 @@ Colours come from your wallpaper through **wallust**, so the bar, dashboard, lau
 ### The pill
 
 - **One surface, many states** — clock, volume, brightness, workspace, notification toast, power menu, wallpaper picker, clipboard and app launcher. Width, height, radius and colour animate between them.
-- **Hover dashboard** — park the cursor on the pill to expand it. Modal views (launcher, clipboard, wallpaper, power menu) keep priority over hover.
-- **Transient indicators** — volume, brightness and workspace changes return to the clock after `bar.statusDuration` (500 ms in the shipped config). Notification toasts use `notifications.toastTimeout`; hovering a toast pauses its timer.
+- **Configurable power menu** — show or hide power off, reboot, suspend, hibernate, lock and logout actions. Optionally require a second selection within 2.5 seconds to confirm.
+- **Hover dashboard** — park the cursor on the pill to expand it (an optional `bar.hoverDelayMs` delay helps avoid accidental opens). Modal views (launcher, clipboard, wallpaper, power menu) keep priority over hover. Pill transitions can be slowed, sped up or disabled through `bar.animationSpeed` and `bar.reduceMotion`.
+- **Transient indicators** — volume, brightness and workspace changes return to the clock after `bar.statusDuration` (default 1000 ms). Notification toasts use `notifications.toastTimeout`; hovering a toast pauses its timer.
 
 ### Hover dashboard
 
-- **Clock tab** — large clock and date, weather from wttr.in, CPU and RAM usage, ping to `1.1.1.1`, battery (UPower), Wi-Fi network, user/host names and clickable workspace dots. Double-click or right-click the clock for a month calendar with month navigation.
-- **Media tab** — MPRIS players with blurred artwork, a marquee title, seekable progress bar, play/pause/next/previous, shuffle and loop toggles, scroll-on-artwork volume and switching between multiple players.
-- **Controls tab** — quick toggles for **Bluetooth**, **Network**, **Night Light** (hyprsunset), **Awake** (systemd-inhibit), **Aeroplane** (rfkill), **Power Profile** (powerprofilesctl), **Microphone** (pamixer), **Screenshot** and **Screen Record** (gpu-screen-recorder), plus volume and brightness sliders.
-- **Notifications tab** — expandable history cards, urgency colours, per-item dismissal and **Clear All**.
+- **Clock tab** — large clock and date, weather from wttr.in, CPU and RAM usage, ping to `1.1.1.1`, battery (UPower), Wi-Fi network, user/host names and clickable workspace dots. Double-click or right-click the clock for a month calendar with month navigation. Each widget can be hidden, and the ping target/interval, CPU/RAM refresh rates, weather refresh and date format are configurable.
+- **Media tab** — MPRIS players with blurred artwork, a marquee title, seekable progress bar, play/pause/next/previous, shuffle and loop toggles, scroll-on-artwork volume and switching between multiple players. The scroll volume step and long-title marquee can be changed in settings.
+- **Controls tab** — quick toggles for **Bluetooth**, **Network**, **Night Light** (hyprsunset), **Awake** (systemd-inhibit), **Aeroplane** (rfkill), **Power Profile** (powerprofilesctl), **Microphone** (pamixer), **Screenshot** and **Screen Record** (gpu-screen-recorder), plus volume and brightness sliders. Individual toggles can be hidden, and the Night Light temperature, screenshot script, recording folder/frame rate/audio and volume feedback script are configurable.
+- **Notifications tab** — expandable history cards, urgency colours, per-item dismissal and **Clear All**. Optional **Remember history** persists summaries, bodies, app names and urgency to `~/.cache/rosewood_notifications.json` across restarts.
 
 ### App launcher
 
 - Searches the **visible XDG desktop entries** through Quickshell's `DesktopEntries` index. Hidden and `NoDisplay` entries are excluded, and entries without an `Exec` command are skipped.
-- Type `=2+2` for **calculator** mode. Type `:htop` for **shell** mode — Enter runs the command in `zsh`.
-- Arrow keys move through the grid, Enter launches the selected app, and the grid size, icon size and search result limit are configurable.
+- Type `=2+2` for **calculator** mode. Type `:htop` for **shell** mode — Enter runs the command in `zsh` by default. The calculator/shell prefixes, shell command, excluded app list and favorite apps (pinned to the top in order) are configurable.
+- Arrow keys move through the grid, Enter launches the selected app, and the grid columns, icon size, search result limit and window width/height are configurable.
 
 ### Clipboard
 
-- Watches `wl-paste` for **text and images**, keeps the last 20 entries and puts the newest at the top.
+- Watches `wl-paste` for **text and images**, keeps the last 20 entries by default and puts the newest at the top. History size and image capture are configurable.
 - Click an entry to copy it back to the system clipboard. Click the **✕** to remove one item, or **Clear History** to clear the list and the system clipboard.
 - Keyboard navigation: arrows or `j` / `k`; Enter copies the selection.
+- Optional **Remember text history** persists text entries to `~/.cache/rosewood_clipboard.json` across restarts; images are never persisted.
 
 ### Wallpaper picker and transitions
 
 - A searchable grid of every file in your wallpaper directory (`~/Pictures/wallpapers` by default).
-- Applies wallpapers through [awww](https://codeberg.org/LGFae/awww), then asks wallust for a fresh palette in the background.
+- Applies wallpapers through [awww](https://codeberg.org/LGFae/awww), then asks wallust for a fresh palette in the background. Palette generation can be disabled to keep the current colours; grid columns are configurable.
 - Two shell-drawn transitions rendered by a shader (`shaders/wallfx.frag`): **contagion**, where pixel colonies eat through the old image, and **outline**, where a line draws a character before the rest of the wallpaper spreads out. `auto` picks outline when a map is ready and falls back to contagion otherwise.
 - Classic awww transitions (`fade`, `wipe`, `grow`, `wave`) remain available as a fallback.
 
@@ -88,20 +90,21 @@ Colours come from your wallpaper through **wallust**, so the bar, dashboard, lau
 
 - A real Wayland session lock (`WlSessionLock`) with a **PAM** password prompt.
 - Captures the selected monitor with `grim`, then fades a blurred, dimmed copy over it. It can use the saved wallpaper instead, and blur/dim levels are configurable.
-- Animated idle → password flow: *“PRESS ANY KEY TO UNLOCK”*, progress dots while PAM checks, and a red *“Incorrect password”* on failure.
+- Animated idle → password flow: *“PRESS ANY KEY TO UNLOCK”*, progress dots while PAM checks, and a red *“Incorrect password”* on failure. The clock/date format, hint text, password placeholder, username/date visibility and prompt hide timeout are configurable.
 - A separate preview window lets you test it without locking yourself out.
 
 ### Settings app
 
 - A separate Quickshell config with its own window, sidebar and the same wallpaper-tinted palette.
-- Six pages: **Dashboard**, **Bar**, **Launcher**, **Wallpaper**, **Notifications** and **Lock Screen**.
+- Ten pages: **Dashboard**, **Bar**, **Launcher**, **Wallpaper**, **Notifications**, **Lock Screen**, **Controls**, **Clipboard**, **Power Menu** and **Theme**.
 - Writes `~/.config/quickshell/settings.json`, which the running shell watches and applies **live** — no restart needed.
-- Includes **Reset defaults**, an **Open wallpaper folder** button, a monitor picker for the lock screen, and a small saved/saving indicator.
+- Includes **Reset defaults**, an **Open wallpaper folder** button, a monitor picker for the bar and lock screen, and a small saved/saving indicator.
 - `settings/launch.sh` floats, sizes, centers and focuses the window on Hyprland, and reopens the existing window instead of starting a duplicate.
 
 ### Theming
 
 - Wallust generates a Material You palette; the shell reads it and recolours every widget through the hot-reload engine.
+- An optional accent override (`theme.accent`) replaces the wallpaper primary colour while keeping the rest of the palette; `theme.fontFamily` changes body text while icons keep their Nerd Font.
 - The current wallpaper path is remembered in `~/.cache/wallpaper_state.txt`, so the lock screen and theme engine can use the same image after a restart.
 - Every view reads semantic tokens such as `primary`, `surface_container` and `error`, so the bar, dashboard, launcher, settings app and lock screen stay in sync.
 
@@ -285,7 +288,7 @@ The settings app is usually the easiest way to change things:
 ~/.config/quickshell/settings/launch.sh
 ```
 
-It writes `~/.config/quickshell/settings.json` and the shell applies changes immediately. Pages are numbered `0`–`5` for IPC:
+It writes `~/.config/quickshell/settings.json` and the shell applies changes immediately. Pages are numbered `0`–`9` for IPC:
 
 | Page | Index |
 | --- | --- |
@@ -295,6 +298,10 @@ It writes `~/.config/quickshell/settings.json` and the shell applies changes imm
 | Wallpaper | `3` |
 | Notifications | `4` |
 | Lock Screen | `5` |
+| Controls | `6` |
+| Clipboard | `7` |
+| Power Menu | `8` |
+| Theme | `9` |
 
 You can also drive it from a keybind:
 
@@ -305,24 +312,37 @@ qs ipc -p ~/.config/quickshell/settings/settings.qml call settings page 3
 
 ### `settings.json`
 
-`settings.json` is the single source of truth. The values below are the ones shipped with the repo; missing keys fall back to built-in defaults, and out-of-range numbers are clamped.
+`settings.json` is the single source of truth. The values below are the built-in defaults; missing keys fall back to these, and out-of-range numbers are clamped.
 
-| Section | Keys (shipped default) |
+| Section | Keys (built-in default) |
 | --- | --- |
-| `dashboard` | `clockFormat` (`12h`), `showSeconds` (`true`), `showDate` (`true`), `dateFormat` (`long`), `weatherLocation` (`Chandigarh`), `weatherUnit` (`metric`), `showWeather` (`true`), `weatherRefreshMinutes` (`30`, range 5–120), `defaultDashboardTab` (`0`, range 0–3) |
-| `bar` | `marginTop` (`5` px, range 0–40), `exclusiveZone` (`26` px, range 0–80), `backgroundOpacity` (`0.7`, range 0.2–1), `statusDuration` (`500` ms, range 500–5000), `workspaceCount` (`10`, range 1–10) |
-| `launcher` | `columns` (`2`, range 1–4), `maxResults` (`70`, range 5–100), `iconSize` (`28` px, range 20–48) |
-| `wallpaper` | `directory` (`~/Pictures/wallpapers`), `transitionDuration` (`1.5` s, range 0–2), `transitionType` (`random`), `effect` (`outline`), `resizeMode` (`crop`) |
-| `notifications` | `toastTimeout` (`3000` ms, range 1000–30000), `keepExpired` (`true`), `doNotDisturb` (`false`), `historyLimit` (`50`, range 10–200) |
-| `lock` | `monitor` (`eDP-1`), `useScreenshot` (`true`), `blur` (`32`, range 0–64), `dim` (`0.45`, range 0–0.85) |
+| `dashboard` | `clockFormat` (`12h`), `showSeconds` (`true`), `showDate` (`true`), `dateFormat` (`long`), `customDateFormat` (`yyyy-MM-dd`), `weatherLocation` (`Chandigarh`), `weatherUnit` (`metric`), `showWeather` (`true`), `weatherRefreshMinutes` (`30`, range 5–120), `defaultDashboardTab` (`0`, range 0–3), `showCpu` / `showRam` / `showPing` / `showBattery` / `showWifi` / `showUser` / `showHost` (`true`), `pingTarget` (`1.1.1.1`), `pingIntervalSeconds` (`5`, range 1–60), `cpuIntervalSeconds` (`1`, range 1–10), `ramIntervalSeconds` (`3`, range 1–30), `mediaMarquee` (`true`), `mediaVolumeStep` (`0.05`, range 0.01–0.2) |
+| `bar` | `marginTop` (`5` px, range 0–40), `exclusiveZone` (`26` px, range 0–80), `backgroundOpacity` (`0.65`, range 0.2–1), `statusDuration` (`1000` ms, range 500–5000), `workspaceCount` (`10`, range 1–10), `screen` (`""` = auto), `offsetX` (`0`, range -500–500), `showSeconds` (`false`), `hoverEnabled` (`true`), `hoverDelayMs` (`0`, range 0–1000), `reduceMotion` (`false`), `animationSpeed` (`1.0`, range 0.25–2.0) |
+| `launcher` | `columns` (`2`, range 1–4), `maxResults` (`50`, range 5–100), `iconSize` (`32` px, range 20–48), `shell` (`zsh`), `calcPrefix` (`=`), `cmdPrefix` (`:`), `excludeApps` (`""`), `favorites` (`""`), `width` (`650`, range 400–1000), `height` (`500`, range 300–800) |
+| `wallpaper` | `directory` (`~/Pictures/wallpapers`), `transitionDuration` (`0.75` s, range 0–2), `transitionType` (`random`), `effect` (`auto`), `resizeMode` (`crop`), `generatePalette` (`true`), `columns` (`3`, range 2–5) |
+| `notifications` | `toastTimeout` (`3000` ms, range 1000–30000), `keepExpired` (`true`), `doNotDisturb` (`false`), `historyLimit` (`50`, range 10–200), `width` (`400`, range 300–600), `defaultExpanded` (`true`), `persistHistory` (`false`) |
+| `lock` | `monitor` (`eDP-1`), `useScreenshot` (`true`), `blur` (`32`, range 0–64), `dim` (`0.45`, range 0–0.85), `clockFormat` (`24h`), `dateFormat` (`long`), `showDate` (`true`), `showUser` (`true`), `showHint` (`true`), `hintText` (`PRESS ANY KEY TO UNLOCK`), `passwordPlaceholder` (`Password...`), `hideTimeout` (`4000` ms, range 1000–10000) |
+| `controls` | `showBluetooth` / `showNetwork` / `showNightLight` / `showAwake` / `showAeroplane` / `showPowerProfile` / `showMicrophone` / `showScreenshot` / `showScreenRecord` (`true`), `nightLightTemperature` (`4500` K, range 2000–6500), `recordDirectory` (`~/Videos`), `screenshotScript` (`~/.config/hypr/scripts/ScreenShot.sh`), `recordFps` (`60`, range 15–120), `recordAudio` (`true`), `volumeSound` (`true`), `volumeSoundScript` (`~/.config/hypr/scripts/Sounds.sh`) |
+| `clipboard` | `historyLimit` (`20`, range 5–100), `watchImages` (`true`), `persist` (`false`) |
+| `power` | `showPower` (`true`), `showReboot` (`true`), `showSuspend` (`true`), `showHibernate` (`false`), `showLock` (`true`), `showLogout` (`false`), `confirm` (`false`) |
+| `theme` | `accent` (`""` = follow wallust; hex `#rrggbb` to override), `fontFamily` (`JetBrains Mono`) |
 
 Notes:
 
 - `defaultDashboardTab`: `0` clock, `1` media, `2` controls, `3` notifications.
+- `dashboard.dateFormat`: `long`, `short`, `iso` or `custom` (using `customDateFormat`).
+- `launcher.calcPrefix` / `launcher.cmdPrefix`: set either to `""` to disable that mode; `launcher.shell` is the program used by shell mode.
+- `launcher.favorites`: comma-separated app names pinned to the top of the launcher in the order listed (matching is case-insensitive).
+- `bar.hoverDelayMs`: wait before opening the hover dashboard; `0` opens immediately. `bar.animationSpeed` scales the pill transition durations (`1.0` = default, `0.25` = four times slower, `2.0` = twice as fast).
 - `wallpaper.effect`: `auto`, `contagion`, `outline` or `classic`.
 - `wallpaper.transitionType`: `random`, `fade`, `wipe`, `grow` or `wave` — used by classic awww transitions and as the fallback.
 - `wallpaper.resizeMode`: `crop`, `fit`, `stretch` or `no`. The shader transition only supports `crop`; other modes use the classic path.
-- `lock.monitor` is the output name from `hyprctl monitors`.
+- `wallpaper.generatePalette`: when `false`, applying a wallpaper does not run wallust and the current palette stays.
+- `lock.monitor` is the output name from `hyprctl monitors`. `lock.dateFormat` accepts `long`, `short` or `iso`.
+- `clipboard.persist`: when `true`, text entries are saved to `~/.cache/rosewood_clipboard.json`; images stay in memory.
+- `notifications.persistHistory`: when `true`, notification summary/body/app/urgency entries are saved to `~/.cache/rosewood_notifications.json` and restored on startup. Live notification actions and images are not persisted.
+- `theme.accent`: hex colour such as `#d97757`, or `""` to follow wallust. `theme.fontFamily` affects body text; icons keep their Nerd Font.
+- `power.confirm`: require a second click or Enter on a power action before running it.
 - If you delete the file, the shell uses its built-in defaults, and the settings app creates a fresh file the next time you open it.
 
 ## Usage
@@ -413,7 +433,7 @@ These keys work inside rosewood once the matching view is open. They are not Hyp
 | Launcher | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> or `hjkl` | Move through the grid |
 | Launcher | <kbd>Enter</kbd> | Launch the selected app |
 | Launcher | `=2+2` | Calculator mode |
-| Launcher | `:command` | Shell mode — <kbd>Enter</kbd> runs it in `zsh` |
+| Launcher | `:command` | Shell mode — <kbd>Enter</kbd> runs it in the configured shell (default `zsh`) |
 | Launcher | <kbd>/</kbd> | Focus the search box if it lost focus |
 | Launcher | <kbd>Esc</kbd> | Clear the search, then close the launcher |
 | Wallpaper | <kbd>←</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>→</kbd> or `hjkl` | Move through the grid |
@@ -423,8 +443,8 @@ These keys work inside rosewood once the matching view is open. They are not Hyp
 | Clipboard | <kbd>↑</kbd> <kbd>↓</kbd> or `j` / `k` | Navigate history |
 | Clipboard | <kbd>Enter</kbd> | Copy the selection |
 | Clipboard | <kbd>Esc</kbd> | Close the clipboard |
-| Power menu | <kbd>←</kbd> <kbd>→</kbd> or `h` / `l` | Choose power · reboot · suspend · lock |
-| Power menu | <kbd>Enter</kbd> or <kbd>Space</kbd> | Run the selected action |
+| Power menu | <kbd>←</kbd> <kbd>→</kbd> or `h` / `l` | Choose among the enabled actions (power · reboot · suspend · hibernate · lock · logout) |
+| Power menu | <kbd>Enter</kbd> or <kbd>Space</kbd> | Run the selected action (or arm confirmation when enabled) |
 | Power menu | <kbd>Esc</kbd> | Close the power menu |
 | Settings app | <kbd>Ctrl</kbd>+<kbd>Q</kbd> | Close the settings window |
 | Lock screen | Any key | Reveal the password prompt |
@@ -505,7 +525,8 @@ rosewood/
 │   └── Shortcuts/               # per-view keyboard handling
 ├── settings/                    # separate settings app
 │   ├── settings.qml             # settings app entry point
-│   ├── pages/                   # Dashboard · Bar · Launcher · Wallpaper · Notifications · Lock
+│   ├── pages/                   # Dashboard · Bar · Launcher · Wallpaper · Notifications
+│   │                            # Lock Screen · Controls · Clipboard · Power Menu · Theme
 │   ├── components/              # toggles, sliders, text fields, buttons
 │   ├── launch.sh                # float and focus on Hyprland
 │   └── core -> ../core          # shared logic inside the app's config root
@@ -527,7 +548,7 @@ rosewood/
 | Nothing appears | Run `qs -p ~/.config/quickshell` in a terminal and read the output. A missing optional tool or another running `qs` instance is the usual cause; `scripts/reload.sh` kills old instances and restarts. |
 | Icons render as boxes | Install **JetBrainsMono Nerd Font** and restart the shell. |
 | App launcher is empty | Make sure your `.desktop` files are visible to XDG (usually under `/usr/share/applications` or `~/.local/share/applications`). Hidden/`NoDisplay` entries are intentionally skipped. |
-| Launcher shell mode fails | `:` mode runs commands with `zsh`; install it or change the command in `ui/global/appLauncher/AppLauncher.qml`. |
+| Launcher shell mode fails | The default shell is `zsh`; install it or change the shell command in Settings → Launcher. |
 | Wallpaper picker is empty | Set `wallpaper.directory` to an existing folder (default `~/Pictures/wallpapers`). The folder must contain images. |
 | Colours do not change after a wallpaper switch | Run `qs ipc call theme reload`. If that fails, wallust did not write `core/palettes/WallustColors.js`; check your wallust config, binary and template. |
 | Wallpaper changes but there is no shader effect | Check `qs ipc call wallfx state`; if it is idle, the transition may have fallen back to awww. Rebuild with `scripts/build-shaders.sh` if the `.qsb` is stale and check the shell log for shader errors. |
@@ -539,9 +560,9 @@ rosewood/
 | No notification toasts | Another notification daemon (dunst, mako, …) may own the notification bus. Stop it; rosewood includes its own server. |
 | Weather stuck at `--°C` | `curl` cannot reach wttr.in, or the city string needs changing in Settings → Dashboard. |
 | Ping shows `--ms` | `ping` is missing or ICMP is blocked; install `iputils` and check your network. |
-| Record toggle does nothing | Install `gpu-screen-recorder`; recordings are written to `~/Videos`. |
-| Screenshot toggle does nothing | `~/.config/hypr/scripts/ScreenShot.sh` is missing. Install your own script or adjust the path in `.../Screenshot/ScreenshotToggle.qml`. |
-| No volume feedback sound | `~/.config/hypr/scripts/Sounds.sh --volume` is optional; install your own script or ignore it. |
+| Record toggle does nothing | Install `gpu-screen-recorder`; recordings are written to `~/Videos` by default (change it in Settings → Controls). |
+| Screenshot toggle does nothing | `~/.config/hypr/scripts/ScreenShot.sh` is missing. Install your own script or change the path in Settings → Controls. |
+| No volume feedback sound | `~/.config/hypr/scripts/Sounds.sh --volume` is optional; install your own script or change the path in Settings → Controls. |
 | Settings app does not reopen | Check that `jq` and `hyprctl` are installed; the launcher uses them to detect and place the window. |
 
 ## Roadmap

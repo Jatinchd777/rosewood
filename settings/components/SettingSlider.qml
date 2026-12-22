@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 
-Rectangle {
+Item {
     id: root
 
     property var theme
@@ -15,22 +15,30 @@ Rectangle {
     property int decimals: 0
     property string suffix: ""
     property string valueText: ""
+    property bool divider: true
 
     signal moved(real value)
 
     function stepped(v) {
         if (root.stepSize <= 0)
-            return v
-        const steps = Math.round((v - root.from) / root.stepSize)
-        return Math.min(root.to, Math.max(root.from, root.from + steps * root.stepSize))
+            return v;
+        const steps = Math.round((v - root.from) / root.stepSize);
+        return Math.min(root.to, Math.max(root.from, root.from + steps * root.stepSize));
     }
 
     width: parent ? parent.width : 0
-    height: layout.implicitHeight + 30
-    radius: 10
-    color: Qt.alpha(root.theme.surface, 0.4)
-    border.width: 1
-    border.color: Qt.alpha(root.theme.surface_variant, 0.35)
+    height: layout.implicitHeight + 24
+
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.leftMargin: 14
+        anchors.rightMargin: 14
+        height: 1
+        color: Qt.alpha(root.theme.surface_variant, 0.25)
+        visible: root.divider
+    }
 
     ColumnLayout {
         id: layout
@@ -38,11 +46,10 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.leftMargin: 15
-        anchors.rightMargin: 15
-        anchors.topMargin: 15
-        height: implicitHeight
-        spacing: 2
+        anchors.leftMargin: 14
+        anchors.rightMargin: 14
+        anchors.topMargin: 12
+        spacing: 3
 
         RowLayout {
             Layout.fillWidth: true
@@ -52,19 +59,29 @@ Rectangle {
                 Layout.fillWidth: true
                 text: root.title
                 color: root.theme.on_background
-                font.family: "JetBrains Mono"
+                font.family: root.theme.fontFamily
                 font.pixelSize: 13
                 font.weight: Font.DemiBold
+                elide: Text.ElideRight
             }
 
-            Text {
-                text: root.valueText !== ""
-                    ? root.valueText
-                    : Number(root.value).toFixed(root.decimals) + root.suffix
-                color: root.theme.primary
-                font.family: "JetBrains Mono"
-                font.pixelSize: 12
-                font.weight: Font.DemiBold
+            Rectangle {
+                Layout.alignment: Qt.AlignVCenter
+                implicitWidth: valueLabel.implicitWidth + 16
+                implicitHeight: 22
+                radius: 6
+                color: Qt.alpha(root.theme.primary, 0.12)
+
+                Text {
+                    id: valueLabel
+
+                    anchors.centerIn: parent
+                    text: root.valueText !== "" ? root.valueText : Number(root.value).toFixed(root.decimals) + root.suffix
+                    color: root.theme.primary
+                    font.family: root.theme.fontFamily
+                    font.pixelSize: 11
+                    font.weight: Font.DemiBold
+                }
             }
         }
 
@@ -73,9 +90,9 @@ Rectangle {
             visible: text !== ""
             text: root.description
             color: root.theme.on_surface_variant
-            font.family: "JetBrains Mono"
+            font.family: root.theme.fontFamily
             font.pixelSize: 11
-            lineHeight: 1.2
+            lineHeight: 1.25
             wrapMode: Text.WordWrap
         }
 
@@ -83,7 +100,7 @@ Rectangle {
             id: slider
 
             Layout.fillWidth: true
-            Layout.topMargin: 4
+            Layout.topMargin: 1
             topPadding: 8
             bottomPadding: 8
             from: root.from
@@ -98,14 +115,14 @@ Rectangle {
                 x: slider.leftPadding
                 y: slider.topPadding + slider.availableHeight / 2 - height / 2
                 width: slider.availableWidth
-                height: 5
-                radius: 3
-                color: Qt.alpha(root.theme.surface_variant, 0.4)
+                height: 4
+                radius: 2
+                color: Qt.alpha(root.theme.surface_variant, 0.45)
 
                 Rectangle {
                     width: slider.visualPosition * parent.width
                     height: parent.height
-                    radius: 3
+                    radius: 2
                     color: root.theme.primary
                 }
             }
@@ -113,12 +130,12 @@ Rectangle {
             handle: Rectangle {
                 x: slider.leftPadding + slider.visualPosition * (slider.availableWidth - width)
                 y: slider.topPadding + slider.availableHeight / 2 - height / 2
-                implicitWidth: 16
-                implicitHeight: 16
-                radius: 8
-                color: root.theme.on_primary
+                implicitWidth: 14
+                implicitHeight: 14
+                radius: 7
+                color: root.theme.primary
                 border.width: 2
-                border.color: root.theme.primary
+                border.color: root.theme.background
             }
         }
     }

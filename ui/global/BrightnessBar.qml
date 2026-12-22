@@ -25,7 +25,7 @@ Row {
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter
 
-        font.family: "JetBrainsMono Nerd Font"
+        font.family: "JetBrains Mono Nerd Font"
         font.pixelSize: 16
 
         color: theme.on_background
@@ -73,7 +73,7 @@ Row {
 
         verticalAlignment: Text.AlignVCenter
 
-        font.family: "JetBrainsMono Nerd Font"
+        font.family: theme.fontFamily
         font.pixelSize: 14
 
         color: theme.on_background
