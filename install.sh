@@ -1,18 +1,16 @@
-#!/bin/sh
-
-set -e
-
 printf "\nAre you sure you want to continue? (y/n) "
-read choice
+IFS= read -r choice </dev/tty || exit 1
 
 case "$choice" in
 [Yy]*) ;;
 [Nn]*) exit 0 ;;
 *)
-    echo "\nPlease enter 'y' or 'n', then retry install.sh"
+    printf "\nPlease enter 'y' or 'n', then retry install.sh\n"
     exit 1
     ;;
 esac
+
+printf "\nStarting installation...\n"
 
 printf "installing needed utils:\n\n"
 sudo pacman -S --needed \
@@ -59,6 +57,7 @@ mkdir -p ~/Pictures/wallpapers
 
 cp ~/.config/quickshell/assets/* ~/.local/bin/
 
+printf "installing wallfx"
 wallfx instalar
 
 # hyprland
@@ -67,4 +66,4 @@ if [ -e ~/.config/hypr ]; then
 fi
 git clone https://github.com/Jatinchd777/hyprland.git ~/.config/hypr
 printf "\ndone! Your old configs (if any) were backed up in the .backup directory.\n"
-printf "\nYou can reboot your computer now. After reboot, press SUPER + ',' (comma) to customize settings.\n"
+printf "\nYou can reboot your computer now. After reboot, press SUPER + 'S' to customize settings.\n"
