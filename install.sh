@@ -1,3 +1,11 @@
+printf "                                                                \n"
+printf "                     Rosewood Installation                      \n"
+printf "                                                                \n"
+printf "           this installer will install everything for           \n"
+printf "            for you including hyprland dotfiles, deps           \n"
+printf "                 quickshell and settings for you                \n"
+printf "                                                                \n"
+
 printf "\nAre you sure you want to continue? (y/n) "
 IFS= read -r choice </dev/tty || exit 1
 
@@ -21,7 +29,7 @@ sudo pacman -S --needed \
     python-numpy python-pillow curl iputils zsh xdg-utils
 
 printf "Would you like the optional packages? (y/n): "
-read optional_choice
+IFS=read -r optional_choice </dev/tty || exit 1
 
 case "$optional_choice" in
 [Yy]*)
