@@ -29,7 +29,7 @@ sudo pacman -S --needed \
     python-numpy python-pillow curl iputils zsh xdg-utils
 
 printf "Would you like the optional packages? (y/n): "
-IFS=read -r optional_choice </dev/tty || exit 1
+IFS= read -r optional_choice </dev/tty || exit 1
 
 case "$optional_choice" in
 [Yy]*)
