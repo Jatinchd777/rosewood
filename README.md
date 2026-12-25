@@ -601,7 +601,8 @@
 
 # Rosewood
 
-## What is Rosewood? 
+## What is Rosewood?
+
 Rosewood is a shell that goes over hyprland, and as such it boast things such as a pill shaped dynamic island, an easily customizable settings menu, automatic theming that's consistent throughout the entire shell based on your background image!
 
 <br>
@@ -610,15 +611,13 @@ Rosewood is a shell that goes over hyprland, and as such it boast things such as
 <a href="https://quickshell.org"><img alt="quickshell" src="https://img.shields.io/badge/built%20with-Quickshell-1C1917?style=for-the-badge&labelColor=FAFAFA"></a>
 <img alt="platform" src="https://img.shields.io/badge/platform-Linux%20%2F%20Hyprland-1C1917?style=for-the-badge&labelColor=FAFAFA">
 
-<br>
-
 ## Required dependencies
-git,
-bash,
-the rest is handled by us!
+
+- curl
+- bash
 
 ## installation
+
 ```shell
- git clone https://github.com/Jatinchd777/rosewood
- cd rosewood && bash install.sh
+curl -fsSL https://raw.githubusercontent.com/Jatinchd777/Rosewood/main/install.sh | bash
 ```
