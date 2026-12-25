@@ -601,7 +601,8 @@
 
 # Rosewood
 
-### a pill shaped dynamic island for hyprland / arch linux
+## What is Rosewood? 
+Rosewood is a shell that goes over hyprland, and as such it boast things such as a pill shaped dynamic island, an easily customizable settings menu, automatic theming that's consistent throughout the entire shell based on your background image!
 
 <br>
 
@@ -611,10 +612,13 @@
 
 <br>
 
+## Required dependencies
+git,
+bash,
+the rest is handled by us!
+
 ## installation
-
 ```shell
-curl -fsSL https://raw.githubusercontent.com/Jatinchd777/Rosewood/main/install.sh | bash
+ git clone https://github.com/Jatinchd777/rosewood
+ cd rosewood && bash install.sh
 ```
-
-i'll make more tmrw
